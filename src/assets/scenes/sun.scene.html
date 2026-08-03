@@ -1,0 +1,296 @@
+<!DOCTYPE html><html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;display:block}
+#overlay{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;font-family:monospace}
+#label{position:absolute;top:14px;left:16px;font-size:11px;font-weight:700;color:#ff8c42;text-shadow:0 0 20px #ff8c4288,0 0 8px #ff8c4244;letter-spacing:1px}
+#kp{position:absolute;top:14px;right:16px;font-size:10px;color:#ff6622aa;text-shadow:0 0 12px #ff662244}
+#lbl-status{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;letter-spacing:2px;white-space:nowrap}
+#loader{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:99;transition:opacity .8s ease}
+#loader-ring{width:48px;height:48px;border:2px solid #ff8c4222;border-top-color:#ff8c42;border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+</style></head><body>
+<div id="loader">
+  <div id="loader-ring"></div>
+  <div style="margin-top:14px;font:700 10px monospace;color:#ff8c42;letter-spacing:2px;animation:pulse 1.4s ease-in-out infinite">CORONA ACTIVE</div>
+</div>
+<div id="overlay">
+  <div id="label">⊕ SOL · ACTIVE REGION</div>
+  <div id="kp">FLUX NOMINAL</div>
+  <div id="lbl-status" style="color:#ff8c42;text-shadow:0 0 16px #ff8c4266">● LIVE</div>
+</div>
+<script src="./three.iife.min.js"></script>
+<script>
+(function(){
+var T=window.THREE;if(!T)return;
+
+/* ── Renderer: match physical pixels exactly ── */
+var W=window.innerWidth,H=window.innerHeight;
+var DPR=Math.min(window.devicePixelRatio||1,3);
+var renderer=new T.WebGLRenderer({
+  antialias:DPR<2,   /* MSAA only when DPR<2; at 2-3x native AA is enough */
+  powerPreference:'high-performance',
+  precision:'highp',
+  alpha:false,
+  stencil:false,
+  depth:true
+});
+renderer.setPixelRatio(DPR);
+renderer.setSize(W,H,true);
+renderer.toneMapping=T.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.55;
+renderer.outputColorSpace=T.SRGBColorSpace||'srgb';
+document.body.appendChild(renderer.domElement);
+
+var scene=new T.Scene();
+var cam=new T.PerspectiveCamera(42,W/H,.05,400);
+cam.position.set(0,0,3.8);
+
+/* ── Starfield ── */
+(function(){
+  var N=2400,pos=new Float32Array(N*3),col=new Float32Array(N*3);
+  for(var i=0;i<N;i++){
+    var r=60+Math.random()*160,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
+    pos[i*3]=r*Math.sin(ph)*Math.cos(th);
+    pos[i*3+1]=r*Math.sin(ph)*Math.sin(th);
+    pos[i*3+2]=r*Math.cos(ph);
+    var b=.4+Math.random()*.6,bl=Math.random()<.22,wm=Math.random()<.12;
+    col[i*3]=wm?b:bl?b*.5:b;
+    col[i*3+1]=wm?b*.7:bl?b*.7:b*.92;
+    col[i*3+2]=wm?b*.2:bl?b:b*.55;
+  }
+  var g=new T.BufferGeometry();
+  g.setAttribute('position',new T.BufferAttribute(pos,3));
+  g.setAttribute('color',new T.BufferAttribute(col,3));
+  scene.add(new T.Points(g,new T.PointsMaterial({
+    size:1.4,sizeAttenuation:false,vertexColors:true,
+    transparent:true,opacity:.92,depthWrite:false
+  })));
+})();
+
+/* ── Sun core — procedural granulation + limb darkening ── */
+var uni={uT:{value:0},uAct:{value:.3}};
+var sunVS=[
+  'precision highp float;',
+  'varying vec3 vNorm;',
+  'varying vec2 vUv;',
+  'varying vec3 vWorldNorm;',
+  'void main(){',
+  '  vUv=uv;',
+  '  vNorm=normalize(normalMatrix*normal);',
+  '  vWorldNorm=normalize((modelMatrix*vec4(normal,0.)).xyz);',
+  '  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);',
+  '}'
+].join('\n');
+var sunFS=[
+  'precision highp float;',
+  'varying vec3 vNorm;',
+  'varying vec2 vUv;',
+  'uniform float uT;',
+  'uniform float uAct;',
+
+  /* Hash + smooth noise + fbm */
+  'float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+  'float ns(vec2 p){',
+  '  vec2 i=floor(p),f=fract(p);',
+  '  vec2 u=f*f*(3.-2.*f);',
+  '  return mix(mix(hsh(i),hsh(i+vec2(1,0)),u.x),',
+  '             mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),u.x),u.y);',
+  '}',
+  'float fbm(vec2 p){',
+  '  return ns(p)*.500+ns(p*2.01+vec2(5.2,1.3))*.250',
+  '        +ns(p*4.03+vec2(2.8,4.1))*.125+ns(p*8.05+vec2(1.1,3.7))*.075',
+  '        +ns(p*16.1+vec2(4.4,2.2))*.050;',
+  '}',
+
+  'void main(){',
+  '  float mu=max(0.,vNorm.z);',
+
+  /* Differential rotation by latitude */
+  '  float lat=vUv.y*2.-1.;',
+  '  float rotSpd=(1.-.38*lat*lat)*uT*.018;',
+  '  vec2 suv=vec2(fract(vUv.x+rotSpd),vUv.y);',
+
+  /* Granulation */
+  '  float gran=fbm(suv*11.+vec2(0.,uT*.004));',
+  '  float gran2=fbm(suv*22.+vec2(3.1,uT*.007));',
+  '  float g=gran*.65+gran2*.35;',
+
+  /* Magnetic activity noise */
+  '  float mag=fbm(suv*5.+vec2(uT*.002,0.));',
+  '  float mag2=fbm(suv*3.2+vec2(0.,uT*.0015));',
+
+  /* Sunspot mask: equatorial belt */
+  '  float smask=smoothstep(.52,.0,abs(lat));',
+  '  float spot=smoothstep(.60,.50,mag)*smask;',
+  '  float fac=smoothstep(.56,.62,mag)*smask*.32;',
+
+  /* Active region flare brightening */
+  '  float ar=smoothstep(.68,.82,mag2*uAct)*smask;',
+
+  /* Limb darkening — Claret 4-term approximation (simplified) */
+  '  float u1=.56,u2=.20;',
+  '  float ld=1.-u1*(1.-mu)-u2*(1.-mu)*(1.-mu);',
+  '  ld=max(ld,.08);',
+
+  /* Colour palette */
+  '  vec3 cWhite=vec3(1.,.99,.92);',
+  '  vec3 cYellow=vec3(1.,.82,.32);',
+  '  vec3 cOrange=vec3(1.,.48,.08);',
+  '  vec3 cDeep=vec3(.98,.28,.05);',
+  '  vec3 cSpot=vec3(.18,.07,.02);',
+
+  /* Radial colour gradient via limb */
+  '  float t=1.-mu;',
+  '  vec3 base=mix(cWhite,cYellow,clamp(t*1.2,0.,1.));',
+  '  base=mix(base,cOrange,clamp(t*2.4-1.0,0.,1.));',
+  '  base=mix(base,cDeep,clamp(t*3.8-2.4,0.,1.));',
+
+  /* Granulation texture */
+  '  base*=.76+g*.48;',
+
+  /* Sunspots */
+  '  base=mix(base,cSpot,spot*.88);',
+
+  /* Faculae (bright points near spots) */
+  '  base+=cWhite*fac*(.7+g*.3);',
+
+  /* Active region glow */
+  '  base+=vec3(.9,.55,.1)*ar*.55;',
+
+  /* Limb darkening applied */
+  '  base*=ld;',
+
+  /* Chromosphere ring at extreme limb */
+  '  float chrom=pow(max(0.,1.-mu*3.2),5.5)*.85;',
+  '  base=mix(base,vec3(1.,.18,.04),chrom);',
+
+  /* Flare pulse */
+  '  float fpulse=uAct*.18*max(0.,sin(uT*6.+g*9.))*smask;',
+  '  base+=vec3(fpulse,fpulse*.7,fpulse*.3);',
+
+  '  base=pow(max(base,vec3(0.)),vec3(.9));', /* gentle gamma lift */
+  '  gl_FragColor=vec4(base,1.);',
+  '}'
+].join('\n');
+
+var sunR=1.0;
+var sun=new T.Mesh(
+  new T.SphereGeometry(sunR,96,96),   /* 96 segs — smooth at 3x DPR */
+  new T.ShaderMaterial({vertexShader:sunVS,fragmentShader:sunFS,uniforms:uni})
+);
+scene.add(sun);
+
+/* ── Inner corona — smooth falloff, no vPos ── */
+var coronaVS='precision mediump float;\nvarying vec3 vN;\nvoid main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+var coronaFS=[
+  'precision mediump float;',
+  'varying vec3 vN;',
+  'uniform float uT;',
+  'uniform float uAct;',
+  'void main(){',
+  '  float f=1.-max(0.,vN.z);',
+  '  f=f*f*f;',   /* cubic for tighter, more physical falloff */
+  '  float pulse=sin(uT*.8)*.04+.96;',
+  '  vec3 col=mix(vec3(1.,.62,.12),vec3(1.,.38,.06),f);',
+  '  float a=f*(.68+uAct*.28)*pulse;',
+  '  gl_FragColor=vec4(col,a);',
+  '}'
+].join('\n');
+var coronaUni={uT:uni.uT,uAct:uni.uAct};
+
+[
+  {r:1.44,segs:64},{r:1.90,segs:24},{r:2.80,segs:16},{r:4.2,segs:12}
+].forEach(function(d,i){
+  var op=[.0,0.065,0.028,0.012][i];
+  if(i===0){
+    scene.add(new T.Mesh(new T.SphereGeometry(d.r,d.segs,d.segs),new T.ShaderMaterial({
+      vertexShader:coronaVS,fragmentShader:coronaFS,uniforms:coronaUni,
+      transparent:true,blending:T.AdditiveBlending,side:T.BackSide,depthWrite:false
+    })));
+  } else {
+    scene.add(new T.Mesh(new T.SphereGeometry(d.r,d.segs,d.segs),new T.MeshBasicMaterial({
+      color:i===1?0xff7700:i===2?0xff5500:0xff3300,
+      transparent:true,opacity:op,blending:T.AdditiveBlending,side:T.BackSide,depthWrite:false
+    })));
+  }
+});
+
+/* ── Solar wind particles ── */
+var WN=500;
+var wg=new T.BufferGeometry();
+var wp=new Float32Array(WN*3),wsz=new Float32Array(WN),wspd=new Float32Array(WN);
+for(var i=0;i<WN;i++){
+  var a=Math.random()*Math.PI*2,rw=1.3+Math.random()*4.5;
+  wp[i*3]=Math.cos(a)*rw;wp[i*3+1]=(Math.random()-.5)*1.4;wp[i*3+2]=Math.sin(a)*rw;
+  wsz[i]=.8+Math.random()*1.2; wspd[i]=.3+Math.random()*.7;
+}
+wg.setAttribute('position',new T.BufferAttribute(wp,3));
+var windPts=new T.Points(wg,new T.PointsMaterial({
+  size:1.2,sizeAttenuation:false,color:0xffaa55,
+  transparent:true,opacity:.45,blending:T.AdditiveBlending,depthWrite:false
+}));
+scene.add(windPts);
+
+/* Point light from sun */
+scene.add(new T.PointLight(0xffcc88,9,30));
+scene.add(new T.AmbientLight(0x080c18,1.));
+
+/* Data input */
+var actVal=0;
+window.updateScene=function(d){
+  try{
+    actVal=Math.min(1,(d.flares||0)/6);
+    uni.uAct.value=actVal;
+    var st=document.getElementById('kp');
+    if(st)st.textContent=d.label||'FLUX NOMINAL';
+    var sl=document.getElementById('lbl-status');
+    if(sl){sl.textContent=actVal>.6?'⚠ STORM':actVal>.3?'● ACTIVE':'● LIVE';sl.style.color=actVal>.6?'#ff2244':actVal>.3?'#ffaa22':'#ff8c42';}
+  }catch(e){}
+};
+
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)renderer.info.reset();
+});
+
+var _prev=performance.now(),_t=0,_camA=0,_loaded=false;
+var _sceneActive=true;
+/* Driven by WebGLSceneService.setActive() via evaluateJavascript — this is the
+   REAL pause switch. document.hidden does NOT reliably reflect NativeScript
+   TabView visibility, so relying on it alone left every WebGL scene rendering
+   at full framerate in background tabs, which was the actual cause of lag. */
+window.setSceneActive=function(v){_sceneActive=!!v;if(_sceneActive){_prev=performance.now();requestAnimationFrame(frame);}};
+function frame(){
+  if(!_sceneActive||document.hidden){return;}
+  requestAnimationFrame(frame);
+  var now=performance.now(),dt=Math.min((now-_prev)/1000,.05);_prev=now;_t+=dt;
+  uni.uT.value=_t;
+  sun.rotation.y+=dt*.028;
+  _camA+=dt*.018;
+  cam.position.x=Math.sin(_camA)*.28;
+  cam.position.y=Math.cos(_camA*.4)*.14;
+  cam.lookAt(0,0,0);
+  /* wind */
+  var pa=wg.attributes.position;
+  for(var i=0;i<WN;i+=2){
+    var x=pa.getX(i),z=pa.getZ(i),r=Math.sqrt(x*x+z*z),ang=Math.atan2(z,x);
+    var nr=r+dt*(.55+actVal*.4)*wspd[i];
+    if(nr>6.2){pa.setXYZ(i,Math.cos(ang)*1.3,(Math.random()-.5)*1.4,Math.sin(ang)*1.3);}
+    else pa.setXYZ(i,Math.cos(ang)*nr,pa.getY(i),Math.sin(ang)*nr);
+  }
+  pa.needsUpdate=true;
+  renderer.render(scene,cam);
+  if(!_loaded){_loaded=true;var ld=document.getElementById('loader');if(ld){ld.style.opacity='0';setTimeout(function(){ld.remove();},900);}}
+}
+frame();
+
+window.addEventListener('resize',function(){
+  W=window.innerWidth;H=window.innerHeight;
+  cam.aspect=W/H;cam.updateProjectionMatrix();
+  renderer.setSize(W,H,true);
+});
+})();
+</script></body></html>

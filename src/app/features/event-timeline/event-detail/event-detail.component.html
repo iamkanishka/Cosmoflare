@@ -1,0 +1,248 @@
+<GridLayout rows="auto, *, auto" backgroundColor="#000811">
+
+  <!-- HEADER -->
+  <GridLayout row="0" columns="auto, *, auto"
+    padding="52 20 18 20" backgroundColor="#030912"
+    borderBottomWidth="1" borderBottomColor="#0c1e36">
+    <StackLayout col="0" (tap)="goBack()" padding="0 14 0 0" verticalAlignment="center" horizontalAlignment="center">
+      <Label text="‹" fontSize="26" color="#ff8c42" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+    </StackLayout>
+    <StackLayout col="1">
+      <Label [text]="typeLabel()"
+        fontSize="16" fontWeight="700" color="#dde6ff"></Label>
+      <Label text="Event analysis"
+        fontSize="12" color="#334466" marginTop="4"></Label>
+    </StackLayout>
+    <Label col="2"
+      [text]="bookmarked() ? '★' : '☆'"
+      [color]="bookmarked() ? '#ff8c42' : '#2a3a60'"
+      fontSize="24" paddingLeft="16" verticalAlignment="center"
+      (tap)="toggleBookmark()"></Label>
+  </GridLayout>
+
+  <ScrollView row="1" backgroundColor="#000811" scrollBarIndicatorVisible="false">
+    <StackLayout backgroundColor="#000811" *ngIf="event(); else noEvent">
+
+      <!-- HERO CARD -->
+      <StackLayout margin="16 12 8 12"
+        backgroundColor="#050d1a"
+        borderRadius="18"
+        borderWidth="1"
+        borderLeftWidth="4"
+        padding="20 18"
+        [borderColor]="sevColor()">
+        <Label [text]="event()!.title"
+          fontSize="18" fontWeight="700" color="#dde6ff"
+          marginBottom="6" textWrap="true"></Label>
+        <Label [text]="event()!.startTime | cosmicDate:'full'"
+          fontSize="12" color="#334466" marginBottom="14"></Label>
+        <Label [text]="stars()"
+          [color]="sevColor()" fontSize="22" marginBottom="16"></Label>
+        <GridLayout columns="auto, *">
+          <StackLayout col="0"
+            [borderColor]="sevColor()"
+            [backgroundColor]="sevColor() + '18'"
+            borderRadius="10" borderWidth="1"
+            padding="6 14" marginRight="16" verticalAlignment="center">
+            <Label [text]="event()!.severity"
+              [color]="sevColor()" fontSize="12" fontWeight="900"></Label>
+          </StackLayout>
+          <StackLayout col="1" verticalAlignment="center">
+            <StackLayout height="5" backgroundColor="#080f22" borderRadius="3" marginBottom="6">
+              <StackLayout
+                [width]="event()!.severityScore + '%'"
+                [backgroundColor]="sevColor()"
+                height="5" borderRadius="3" horizontalAlignment="left"></StackLayout>
+            </StackLayout>
+            <Label [text]="'Intensity: ' + event()!.severityScore.toFixed(0) + ' / 100'"
+              fontSize="11" color="#334466"></Label>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- IMPACT ANALYSIS -->
+      <Label text="Impact analysis"
+        fontSize="14" fontWeight="700" color="#667799"
+        padding="14 20 10 20"></Label>
+
+      <GridLayout columns="*, *" padding="0 12 8 12">
+        <StackLayout *ngFor="let item of analysisItems()"
+          backgroundColor="#050d1a" borderRadius="14"
+          margin="4" padding="14 12"
+          borderWidth="1" borderColor="#0c1e36">
+          <Label [text]="item.label"
+            fontSize="11" color="#334466" marginBottom="6"></Label>
+          <Label [text]="item.value"
+            [color]="item.color"
+            fontSize="14" fontWeight="700" textWrap="true"></Label>
+        </StackLayout>
+      </GridLayout>
+
+      <!-- FLARE PHASE TIMELINE -->
+      <StackLayout *ngIf="flare()">
+        <Label text="Flare phase timeline"
+          fontSize="14" fontWeight="700" color="#667799"
+          padding="14 20 10 20"></Label>
+
+        <StackLayout margin="0 12 8 12"
+          backgroundColor="#050d1a" borderRadius="16"
+          borderWidth="1" borderColor="#0c1e36" padding="18">
+
+          <GridLayout columns="20, *" marginBottom="16">
+            <StackLayout col="0" verticalAlignment="top" paddingTop="4"
+              horizontalAlignment="center">
+              <StackLayout width="10" height="10" borderRadius="5"
+                backgroundColor="#00e676" horizontalAlignment="center"></StackLayout>
+              <StackLayout width="1" height="32" backgroundColor="#0c1e36"
+                horizontalAlignment="center" marginTop="4"></StackLayout>
+            </StackLayout>
+            <StackLayout col="1" paddingLeft="12">
+              <Label text="Begin" fontSize="11" color="#334466" marginBottom="6"></Label>
+              <Label [text]="flare()!.beginTime | cosmicDate:'timesec'"
+                fontSize="14" color="#00e676" fontWeight="700"></Label>
+            </StackLayout>
+          </GridLayout>
+
+          <GridLayout columns="20, *" marginBottom="16">
+            <StackLayout col="0" verticalAlignment="top" paddingTop="4"
+              horizontalAlignment="center">
+              <StackLayout width="10" height="10" borderRadius="5"
+                backgroundColor="#ff8c42" horizontalAlignment="center"></StackLayout>
+              <StackLayout width="1" height="32" backgroundColor="#0c1e36"
+                horizontalAlignment="center" marginTop="4"></StackLayout>
+            </StackLayout>
+            <StackLayout col="1" paddingLeft="12">
+              <Label text="Peak" fontSize="11" color="#334466" marginBottom="6"></Label>
+              <Label [text]="flare()!.peakTime | cosmicDate:'timesec'"
+                fontSize="14" color="#ff8c42" fontWeight="700"></Label>
+            </StackLayout>
+          </GridLayout>
+
+          <GridLayout columns="20, *">
+            <StackLayout col="0" verticalAlignment="top" paddingTop="4"
+              horizontalAlignment="center">
+              <StackLayout width="10" height="10" borderRadius="5"
+                backgroundColor="#ff2244" horizontalAlignment="center"></StackLayout>
+            </StackLayout>
+            <StackLayout col="1" paddingLeft="12">
+              <Label text="End" fontSize="11" color="#334466" marginBottom="6"></Label>
+              <Label [text]="flare()!.endTime ? (flare()!.endTime | cosmicDate:'timesec') : 'Ongoing'"
+                fontSize="14" color="#ff2244" fontWeight="700"></Label>
+            </StackLayout>
+          </GridLayout>
+
+        </StackLayout>
+
+        <StackLayout *ngIf="flare()!.instruments?.length"
+          margin="0 12 8 12"
+          backgroundColor="#050d1a" borderRadius="16"
+          borderWidth="1" borderColor="#0c1e36" padding="18">
+          <Label text="Detection instruments"
+            fontSize="11" color="#334466" fontWeight="700" marginBottom="12"></Label>
+          <Label *ngFor="let i of flare()!.instruments"
+            [text]="'◈  ' + i.displayName"
+            fontSize="13" color="#556688" marginBottom="7"></Label>
+        </StackLayout>
+      </StackLayout>
+
+      <!-- CME ANALYSES -->
+      <StackLayout *ngIf="cme()">
+        <Label text="CME analyses"
+          fontSize="14" fontWeight="700" color="#667799"
+          padding="14 20 10 20"></Label>
+
+        <StackLayout *ngFor="let a of cme()!.cmeAnalyses?.slice(0, 3)"
+          margin="0 12 8 12"
+          backgroundColor="#050d1a" borderRadius="16"
+          borderWidth="1" borderColor="#0c1e36" padding="18">
+          <GridLayout columns="*, *" marginBottom="12">
+            <StackLayout col="0">
+              <Label text="Speed" fontSize="11" color="#334466" marginBottom="6"></Label>
+              <Label [text]="a.speed + ' km/s'"
+                fontSize="16" color="#4488ff" fontWeight="900"></Label>
+            </StackLayout>
+            <StackLayout col="1">
+              <Label text="Half angle" fontSize="11" color="#334466" marginBottom="6"></Label>
+              <Label [text]="a.halfAngle + '°'"
+                fontSize="16" color="#dde6ff" fontWeight="700"></Label>
+            </StackLayout>
+          </GridLayout>
+          <StackLayout *ngIf="a.enlilList?.[0]?.estimatedShockArrivalTime"
+            backgroundColor="#030912" borderRadius="10" padding="12" marginTop="6">
+            <Label text="Earth shock arrival"
+              fontSize="11" color="#334466" marginBottom="6"></Label>
+            <Label [text]="a.enlilList![0].estimatedShockArrivalTime | cosmicDate:'short'"
+              fontSize="14" color="#ff8c42" fontWeight="700"></Label>
+          </StackLayout>
+          <Label *ngIf="a.note" [text]="a.note"
+            fontSize="12" color="#2a3a60" marginTop="10" textWrap="true"></Label>
+        </StackLayout>
+
+        <Label *ngIf="!cme()!.cmeAnalyses?.length"
+          text="No analysis data available"
+          fontSize="13" color="#2a3a60" padding="16 20"></Label>
+      </StackLayout>
+
+      <!-- STORM Kp CHART -->
+      <StackLayout *ngIf="storm()">
+        <Label text="Kp index readings"
+          fontSize="14" fontWeight="700" color="#667799"
+          padding="14 20 10 20"></Label>
+        <ScrollView orientation="horizontal" padding="0 12 16 12">
+          <StackLayout orientation="horizontal" padding="4 0 0 0">
+            <StackLayout *ngFor="let r of storm()!.allKpIndex"
+              width="34" marginRight="4">
+              <StackLayout height="72" backgroundColor="#080f22"
+                borderRadius="5" marginBottom="5">
+                <StackLayout
+                  [height]="(r.kpIndex / 9 * 72) + ''"
+                  [backgroundColor]="kpColor(r.kpIndex)"
+                  borderRadius="5" verticalAlignment="bottom"></StackLayout>
+              </StackLayout>
+              <Label [text]="r.kpIndex.toString()"
+                [color]="kpColor(r.kpIndex)"
+                fontSize="9" textAlign="center" fontWeight="700"></Label>
+            </StackLayout>
+          </StackLayout>
+        </ScrollView>
+      </StackLayout>
+
+      <!-- NASA LINK -->
+      <StackLayout margin="8 12 8 12"
+        backgroundColor="#050d1a" borderRadius="16"
+        borderWidth="1" borderColor="#0c1e36" padding="18"
+        (tap)="openLink()">
+        <GridLayout columns="auto, *">
+          <Label col="0" text="⊕  "
+            fontSize="18" color="#4488ff" verticalAlignment="center" horizontalAlignment="center" textAlign="center"></Label>
+          <Label col="1" text="View on NASA DONKI"
+            fontSize="14" color="#4488ff" fontWeight="700" verticalAlignment="center"></Label>
+        </GridLayout>
+      </StackLayout>
+
+      <StackLayout height="32"></StackLayout>
+    </StackLayout>
+
+    <ng-template #noEvent>
+      <StackLayout padding="72 20">
+        <Label text="◉" fontSize="48" color="#0c1e36" textAlign="center" horizontalAlignment="center" verticalAlignment="center"></Label>
+        <Label text="Event not found"
+          fontSize="18" color="#2a3a60" textAlign="center" marginTop="20"></Label>
+        <Label text="Return to timeline and select an event"
+          fontSize="13" color="#0c1e36" textAlign="center" marginTop="10"></Label>
+      </StackLayout>
+    </ng-template>
+  </ScrollView>
+
+  <!-- BOTTOM BAR -->
+  <GridLayout row="2" columns="*, auto"
+    backgroundColor="#030912"
+    borderTopWidth="1" borderTopColor="#0c1e36"
+    padding="12 20">
+    <Label col="0" [text]="event()?.type || ''"
+      fontSize="12" color="#334466"></Label>
+    <Label col="1" text="NASA DONKI"
+      fontSize="12" color="#2a3a60"></Label>
+  </GridLayout>
+
+</GridLayout>

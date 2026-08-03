@@ -1,0 +1,395 @@
+<GridLayout rows="auto, *, auto" backgroundColor="#000811">
+
+  <!-- ══ HEADER ══════════════════════════════════════════════════ -->
+  <GridLayout row="0" columns="*, auto"
+    padding="52 20 16 20" backgroundColor="#030912"
+    borderBottomWidth="1" borderBottomColor="#0c1e36">
+    <StackLayout col="0" verticalAlignment="center">
+      <Label text="Solar System"
+        fontSize="17" fontWeight="800" color="#dde6ff"></Label>
+      <Label text="Live 3D orbit simulation"
+        fontSize="11" color="#334466" marginTop="4"></Label>
+    </StackLayout>
+    <StackLayout col="1" padding="0 0 0 14" verticalAlignment="center"
+      (tap)="toggleFullscreen()">
+      <StackLayout [backgroundColor]="isFullscreen() ? '#aa55ff22' : '#030912'"
+        borderRadius="10" borderWidth="1"
+        [borderColor]="isFullscreen() ? '#aa55ff44' : '#0c1e36'"
+        padding="7 12">
+        <Label [text]="isFullscreen() ? '⊡' : '⛶'"
+          fontSize="16" color="#aa55ff" textAlign="center"></Label>
+      </StackLayout>
+    </StackLayout>
+  </GridLayout>
+
+  <ScrollView row="1" backgroundColor="#000811" scrollBarIndicatorVisible="false">
+    <StackLayout backgroundColor="#000811">
+
+      <!-- ══ 3D SIMULATION ════════════════════════════════════════ -->
+      <GridLayout backgroundColor="#000811">
+        <WebView #solarWebView
+          [height]="isFullscreen() ? 480 : 300"
+          width="100%"
+          backgroundColor="#000811"
+          (loaded)="onWebViewLoaded($event)"></WebView>
+
+        <!-- time direction controls -->
+        <StackLayout verticalAlignment="bottom" horizontalAlignment="left"
+          margin="0 0 14 14">
+          <GridLayout columns="auto, auto, auto, auto"
+            backgroundColor="#00000088" borderRadius="12" padding="6 10">
+            <StackLayout col="0" padding="0 10 0 0" horizontalAlignment="center" verticalAlignment="center" (tap)="setTimeSpeed(-5)">
+              <Label text="⏪" fontSize="16" color="#667799" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+            </StackLayout>
+            <StackLayout col="1" padding="0 10" horizontalAlignment="center" verticalAlignment="center" (tap)="setTimeSpeed(-1)">
+              <Label text="◀" fontSize="14" color="#667799" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+            </StackLayout>
+            <StackLayout col="2" padding="0 10" horizontalAlignment="center" verticalAlignment="center" (tap)="setTimeSpeed(1)">
+              <Label text="▶" fontSize="14" color="#aa55ff" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+            </StackLayout>
+            <StackLayout col="3" padding="0 0 0 10" horizontalAlignment="center" verticalAlignment="center" (tap)="setTimeSpeed(5)">
+              <Label text="⏩" fontSize="16" color="#667799" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+            </StackLayout>
+          </GridLayout>
+        </StackLayout>
+
+        <!-- speed badge -->
+        <StackLayout verticalAlignment="bottom" horizontalAlignment="right"
+          margin="0 14 14 0">
+          <StackLayout backgroundColor="#00000088" borderRadius="8" padding="4 10">
+            <Label [text]="timeSpeedLabel()"
+              fontSize="10" color="#aa55ff" fontWeight="700"></Label>
+          </StackLayout>
+        </StackLayout>
+
+        <!-- auto / manual badge -->
+        <StackLayout verticalAlignment="top" horizontalAlignment="right"
+          margin="12 14 0 0">
+          <StackLayout [backgroundColor]="isAuto() ? '#aa55ff22' : '#ff8c4222'"
+            borderRadius="8" borderWidth="1"
+            [borderColor]="isAuto() ? '#aa55ff44' : '#ff8c4244'"
+            padding="4 10" (tap)="toggleAuto()">
+            <Label [text]="isAuto() ? 'AUTO' : 'MANUAL'"
+              [color]="isAuto() ? '#aa55ff' : '#ff8c42'"
+              fontSize="9" fontWeight="800"></Label>
+          </StackLayout>
+        </StackLayout>
+      </GridLayout>
+
+      <!-- ══ SIMULATION SPEED PICKER ═══════════════════════════════ -->
+      <StackLayout padding="14 16"
+        backgroundColor="#030912"
+        borderTopWidth="1" borderBottomWidth="1" borderColor="#0c1e36">
+        <Label text="Simulation speed"
+          fontSize="10" color="#334466" fontWeight="700"
+          textTransform="uppercase" marginBottom="10"></Label>
+        <GridLayout columns="*, *, *, *, *" height="38">
+          <StackLayout col="0"
+            [backgroundColor]="simSpeed() === 1 ? '#0c1e36' : '#030912'"
+            borderRadius="8" borderWidth="1" borderColor="#0c1e36"
+            marginRight="4" (tap)="setSimSpeed(1)">
+            <Label text="1×"
+              [color]="simSpeed() === 1 ? '#aa55ff' : '#2a3a60'"
+              fontSize="12" fontWeight="700" textAlign="center"
+              horizontalAlignment="center" verticalAlignment="center" height="36"></Label>
+          </StackLayout>
+          <StackLayout col="1"
+            [backgroundColor]="simSpeed() === 10 ? '#0c1e36' : '#030912'"
+            borderRadius="8" borderWidth="1" borderColor="#0c1e36"
+            marginRight="4" (tap)="setSimSpeed(10)">
+            <Label text="10×"
+              [color]="simSpeed() === 10 ? '#aa55ff' : '#2a3a60'"
+              fontSize="12" fontWeight="700" textAlign="center"
+              horizontalAlignment="center" verticalAlignment="center" height="36"></Label>
+          </StackLayout>
+          <StackLayout col="2"
+            [backgroundColor]="simSpeed() === 100 ? '#0c1e36' : '#030912'"
+            borderRadius="8" borderWidth="1" borderColor="#0c1e36"
+            marginRight="4" (tap)="setSimSpeed(100)">
+            <Label text="100×"
+              [color]="simSpeed() === 100 ? '#aa55ff' : '#2a3a60'"
+              fontSize="11" fontWeight="700" textAlign="center"
+              horizontalAlignment="center" verticalAlignment="center" height="36"></Label>
+          </StackLayout>
+          <StackLayout col="3"
+            [backgroundColor]="simSpeed() === 1000 ? '#0c1e36' : '#030912'"
+            borderRadius="8" borderWidth="1" borderColor="#0c1e36"
+            marginRight="4" (tap)="setSimSpeed(1000)">
+            <Label text="1k×"
+              [color]="simSpeed() === 1000 ? '#aa55ff' : '#2a3a60'"
+              fontSize="11" fontWeight="700" textAlign="center"
+              horizontalAlignment="center" verticalAlignment="center" height="36"></Label>
+          </StackLayout>
+          <StackLayout col="4"
+            [backgroundColor]="simSpeed() === 10000 ? '#0c1e36' : '#030912'"
+            borderRadius="8" borderWidth="1" borderColor="#0c1e36"
+            (tap)="setSimSpeed(10000)">
+            <Label text="10k×"
+              [color]="simSpeed() === 10000 ? '#aa55ff' : '#2a3a60'"
+              fontSize="10" fontWeight="700" textAlign="center"
+              horizontalAlignment="center" verticalAlignment="center" height="36"></Label>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- ══ ZOOM ══════════════════════════════════════════════════ -->
+      <StackLayout padding="14 16"
+        backgroundColor="#030912"
+        borderBottomWidth="1" borderBottomColor="#0c1e36">
+        <Label text="Zoom"
+          fontSize="10" color="#334466" fontWeight="700"
+          textTransform="uppercase" marginBottom="10"></Label>
+        <GridLayout columns="*, *, *, *" height="38">
+          <StackLayout col="0"
+            [backgroundColor]="zoom() === 0.5 ? '#0c1e36' : '#030912'"
+            borderRadius="8" borderWidth="1" borderColor="#0c1e36"
+            marginRight="4" (tap)="setZoom(0.5)">
+            <Label text="0.5×"
+              [color]="zoom() === 0.5 ? '#aa55ff' : '#2a3a60'"
+              fontSize="12" fontWeight="700" textAlign="center"
+              horizontalAlignment="center" verticalAlignment="center" height="36"></Label>
+          </StackLayout>
+          <StackLayout col="1"
+            [backgroundColor]="zoom() === 1.0 ? '#0c1e36' : '#030912'"
+            borderRadius="8" borderWidth="1" borderColor="#0c1e36"
+            marginRight="4" (tap)="setZoom(1.0)">
+            <Label text="1×"
+              [color]="zoom() === 1.0 ? '#aa55ff' : '#2a3a60'"
+              fontSize="12" fontWeight="700" textAlign="center"
+              horizontalAlignment="center" verticalAlignment="center" height="36"></Label>
+          </StackLayout>
+          <StackLayout col="2"
+            [backgroundColor]="zoom() === 2.0 ? '#0c1e36' : '#030912'"
+            borderRadius="8" borderWidth="1" borderColor="#0c1e36"
+            marginRight="4" (tap)="setZoom(2.0)">
+            <Label text="2×"
+              [color]="zoom() === 2.0 ? '#aa55ff' : '#2a3a60'"
+              fontSize="12" fontWeight="700" textAlign="center"
+              horizontalAlignment="center" verticalAlignment="center" height="36"></Label>
+          </StackLayout>
+          <StackLayout col="3"
+            [backgroundColor]="zoom() === 4.0 ? '#0c1e36' : '#030912'"
+            borderRadius="8" borderWidth="1" borderColor="#0c1e36"
+            (tap)="setZoom(4.0)">
+            <Label text="4×"
+              [color]="zoom() === 4.0 ? '#aa55ff' : '#2a3a60'"
+              fontSize="12" fontWeight="700" textAlign="center"
+              horizontalAlignment="center" verticalAlignment="center" height="36"></Label>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- ══ PLANET CHIPS ══════════════════════════════════════════ -->
+      <Label text="Planets"
+        fontSize="11" fontWeight="700" color="#334466"
+        textTransform="uppercase" padding="16 16 10 16"></Label>
+
+      <ScrollView orientation="horizontal"
+        padding="0 12 14 12"
+        borderBottomWidth="1" borderBottomColor="#0c1e36">
+        <StackLayout orientation="horizontal">
+          <StackLayout *ngFor="let p of planets"
+            [backgroundColor]="selectedPlanet() === p.name ? '#0c1e36' : '#050d1a'"
+            borderRadius="14" padding="10 14" marginRight="8"
+            borderWidth="1"
+            [borderColor]="selectedPlanet() === p.name ? p.color + '66' : '#0c1e36'"
+            (tap)="selectPlanet(p.name)">
+            <Label [text]="p.emoji"
+              fontSize="22" textAlign="center"></Label>
+            <Label [text]="p.name"
+              [color]="selectedPlanet() === p.name ? p.color : '#334466'"
+              fontSize="10" fontWeight="700" textAlign="center" marginTop="5"></Label>
+          </StackLayout>
+        </StackLayout>
+      </ScrollView>
+
+      <!-- ══ PLANET TELEMETRY ══════════════════════════════════════ -->
+      <StackLayout *ngIf="selectedPlanetData()"
+        backgroundColor="#050d1a" margin="14 14 0 14"
+        borderRadius="16" borderWidth="1"
+        [borderColor]="selectedPlanetData()!.color + '44'"
+        padding="18">
+        <GridLayout columns="auto, *, auto" marginBottom="14">
+          <Label col="0" [text]="selectedPlanetData()!.emoji"
+            fontSize="28" marginRight="12" verticalAlignment="center"></Label>
+          <StackLayout col="1" verticalAlignment="center">
+            <Label [text]="selectedPlanetData()!.name"
+              [color]="selectedPlanetData()!.color"
+              fontSize="16" fontWeight="800"></Label>
+            <Label [text]="selectedPlanetData()!.type"
+              fontSize="11" color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <StackLayout col="2"
+            [backgroundColor]="selectedPlanetData()!.color + '22'"
+            borderRadius="10" padding="5 12" verticalAlignment="center">
+            <Label [text]="selectedPlanetData()!.category"
+              [color]="selectedPlanetData()!.color"
+              fontSize="9" fontWeight="800"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="*, *" rows="auto, auto">
+          <StackLayout col="0" row="0" padding="12"
+            backgroundColor="#040c18" borderRadius="10" margin="3">
+            <Label text="Distance from Sun"
+              fontSize="9" color="#334466" marginBottom="6"></Label>
+            <Label [text]="selectedPlanetData()!.distance"
+              fontSize="13" color="#dde6ff" fontWeight="700"></Label>
+          </StackLayout>
+          <StackLayout col="1" row="0" padding="12"
+            backgroundColor="#040c18" borderRadius="10" margin="3">
+            <Label text="Orbital Period"
+              fontSize="9" color="#334466" marginBottom="6"></Label>
+            <Label [text]="selectedPlanetData()!.period"
+              fontSize="13" color="#dde6ff" fontWeight="700"></Label>
+          </StackLayout>
+          <StackLayout col="0" row="1" padding="12"
+            backgroundColor="#040c18" borderRadius="10" margin="3">
+            <Label text="Diameter"
+              fontSize="9" color="#334466" marginBottom="6"></Label>
+            <Label [text]="selectedPlanetData()!.diameter"
+              fontSize="13" color="#dde6ff" fontWeight="700"></Label>
+          </StackLayout>
+          <StackLayout col="1" row="1" padding="12"
+            backgroundColor="#040c18" borderRadius="10" margin="3">
+            <Label text="Known Moons"
+              fontSize="9" color="#334466" marginBottom="6"></Label>
+            <Label [text]="selectedPlanetData()!.moons"
+              fontSize="13" color="#dde6ff" fontWeight="700"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <StackLayout backgroundColor="#040c18" borderRadius="10"
+          padding="12" marginTop="6">
+          <Label text="Solar Wind Interaction"
+            fontSize="10" color="#334466" fontWeight="700" marginBottom="6"></Label>
+          <Label [text]="selectedPlanetData()!.solarWindNote"
+            fontSize="11" color="#667799" textWrap="true" lineHeight="16"></Label>
+        </StackLayout>
+
+        <StackLayout height="8" backgroundColor="#040c18"
+          borderRadius="4" marginTop="14">
+          <StackLayout height="8" borderRadius="4"
+            [backgroundColor]="selectedPlanetData()!.color"
+            horizontalAlignment="left"
+            [width]="(selectedPlanetData()!.orbitProgress * 100).toFixed(0) + '%'">
+          </StackLayout>
+        </StackLayout>
+        <GridLayout columns="*, *" marginTop="4">
+          <Label col="0" text="Orbit progress"
+            fontSize="9" color="#334466"></Label>
+          <Label col="1"
+            [text]="(selectedPlanetData()!.orbitProgress * 100).toFixed(0) + '%'"
+            [color]="selectedPlanetData()!.color"
+            fontSize="9" fontWeight="700" textAlign="right"></Label>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- ══ ORBITAL POSITIONS LIST ════════════════════════════════ -->
+      <Label text="All Planetary Positions"
+        fontSize="11" fontWeight="700" color="#334466"
+        textTransform="uppercase" padding="16 16 10 16"></Label>
+
+      <StackLayout padding="0 12 0 12">
+        <GridLayout *ngFor="let p of planets"
+          columns="44, *, 72"
+          backgroundColor="#050d1a" borderRadius="14"
+          marginBottom="8" borderWidth="1" borderColor="#0c1e36"
+          [borderLeftWidth]="3" [borderLeftColor]="p.color"
+          padding="12 14"
+          (tap)="selectPlanet(p.name)">
+
+          <Label col="0" [text]="p.emoji"
+            fontSize="22" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+
+          <StackLayout col="1" verticalAlignment="center" paddingLeft="4">
+            <Label [text]="p.name"
+              fontSize="13" color="#c8d4f0" fontWeight="700"></Label>
+            <Label [text]="p.distance + ' from Sun'"
+              fontSize="10" color="#334466" marginTop="2"></Label>
+          </StackLayout>
+
+          <StackLayout col="2" verticalAlignment="center">
+            <StackLayout height="6" backgroundColor="#0a1628"
+              borderRadius="3" marginBottom="4">
+              <StackLayout height="6" borderRadius="3"
+                [backgroundColor]="p.color"
+                horizontalAlignment="left"
+                [width]="(p.orbitProgress * 100).toFixed(0) + '%'"></StackLayout>
+            </StackLayout>
+            <Label [text]="(p.orbitProgress * 100).toFixed(0) + '% orbit'"
+              [color]="p.color"
+              fontSize="9" fontWeight="700" textAlign="right"></Label>
+          </StackLayout>
+
+        </GridLayout>
+      </StackLayout>
+
+      <!-- ══ SOLAR WIND STATUS ════════════════════════════════════ -->
+      <Label text="Solar Wind Status"
+        fontSize="11" fontWeight="700" color="#334466"
+        textTransform="uppercase" padding="16 16 10 16"></Label>
+
+      <StackLayout margin="0 14 14 14"
+        backgroundColor="#050d1a" borderRadius="14"
+        borderWidth="1" borderColor="#0c1e36" padding="16">
+
+        <GridLayout columns="*, auto" marginBottom="6">
+          <Label col="0" text="Wind Speed"
+            fontSize="11" color="#c8d4f0"></Label>
+          <Label col="1" text="612 km/s"
+            fontSize="11" color="#4488ff" fontWeight="700"></Label>
+        </GridLayout>
+        <StackLayout height="6" backgroundColor="#040c18"
+          borderRadius="3" marginBottom="14">
+          <StackLayout height="6" borderRadius="3" backgroundColor="#4488ff"
+            horizontalAlignment="left" width="68%"></StackLayout>
+        </StackLayout>
+
+        <GridLayout columns="*, auto" marginBottom="6">
+          <Label col="0" text="Proton Density"
+            fontSize="11" color="#c8d4f0"></Label>
+          <Label col="1" text="8.4 p/cm³"
+            fontSize="11" color="#aa55ff" fontWeight="700"></Label>
+        </GridLayout>
+        <StackLayout height="6" backgroundColor="#040c18"
+          borderRadius="3" marginBottom="14">
+          <StackLayout height="6" borderRadius="3" backgroundColor="#aa55ff"
+            horizontalAlignment="left" width="45%"></StackLayout>
+        </StackLayout>
+
+        <GridLayout columns="*, auto" marginBottom="6">
+          <Label col="0" text="IMF Bz Component"
+            fontSize="11" color="#c8d4f0"></Label>
+          <Label col="1" text="−14.2 nT"
+            fontSize="11" color="#ff2244" fontWeight="700"></Label>
+        </GridLayout>
+        <StackLayout height="6" backgroundColor="#040c18"
+          borderRadius="3" marginBottom="4">
+          <StackLayout height="6" borderRadius="3" backgroundColor="#ff2244"
+            horizontalAlignment="left" width="80%"></StackLayout>
+        </StackLayout>
+        <Label text="Southward Bz enhances energy transfer to magnetosphere"
+          fontSize="9" color="#334466" marginTop="6"></Label>
+
+      </StackLayout>
+
+      <StackLayout height="24"></StackLayout>
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ══ BOTTOM STATUS ════════════════════════════════════════════ -->
+  <GridLayout row="2" columns="*, auto, *"
+    backgroundColor="#030912"
+    borderTopWidth="1" borderTopColor="#0c1e36"
+    padding="11 20">
+    <Label col="0" text="8 planets"
+      fontSize="11" color="#334466" fontWeight="600"></Label>
+    <Label col="1" [text]="timeSpeedLabel()"
+      fontSize="11" color="#aa55ff" fontWeight="800" textAlign="center"></Label>
+    <Label col="2"
+      [text]="selectedPlanet() ? selectedPlanet()! : 'Solar System'"
+      fontSize="11" color="#334466" textAlign="right"></Label>
+  </GridLayout>
+
+</GridLayout>

@@ -1,0 +1,415 @@
+<!-- ONBOARDING — full-screen swipe, floating dots only, no buttons, no hero icons -->
+<GridLayout rows="*" backgroundColor="#000811"
+  (swipe)="onSwipe($event)">
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 0 — WELCOME
+  ═══════════════════════════════════════════════════════════════ -->
+  <ScrollView *ngIf="currentSlide() === 0"
+    backgroundColor="#000811" scrollBarIndicatorVisible="false"
+    (swipe)="onSwipe($event)">
+    <StackLayout backgroundColor="#000811" padding="40 28 90 28">
+
+      <Label text="Cosmoflare"
+        fontSize="36" fontWeight="900" color="#f0f4ff"
+        textAlign="center" marginBottom="4"></Label>
+      <Label text="Space Weather Intelligence"
+        fontSize="13" color="#334466"
+        textAlign="center" marginBottom="20"></Label>
+
+      <Label text="Real-time data from NASA's DONKI database — track what the Sun is doing to Earth."
+        fontSize="13" color="#7a8fbb"
+        textAlign="center" lineHeight="19"
+        textWrap="true" marginBottom="22"></Label>
+
+      <!-- 6 feature tiles -->
+      <GridLayout columns="*, *" marginBottom="8">
+        <StackLayout col="0" margin="0 5 0 0"
+          backgroundColor="#050d1a" borderRadius="16"
+          borderWidth="1" borderColor="#0c1e36" padding="12">
+          <Label text="☀" fontSize="26" marginBottom="6" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+          <Label text="Solar Flares"
+            fontSize="12" fontWeight="800" color="#dde6ff"
+            marginBottom="2"></Label>
+          <Label text="X, M, C class radiation bursts"
+            fontSize="10" color="#334466"
+            textWrap="true" lineHeight="13"></Label>
+        </StackLayout>
+        <StackLayout col="1" margin="0 0 0 5"
+          backgroundColor="#050d1a" borderRadius="16"
+          borderWidth="1" borderColor="#0c1e36" padding="12">
+          <Label text="🌊" fontSize="26" marginBottom="6" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+          <Label text="CME Tracker"
+            fontSize="12" fontWeight="800" color="#dde6ff"
+            marginBottom="2"></Label>
+          <Label text="Plasma clouds racing toward Earth"
+            fontSize="10" color="#334466"
+            textWrap="true" lineHeight="13"></Label>
+        </StackLayout>
+      </GridLayout>
+
+      <GridLayout columns="*, *" marginBottom="8">
+        <StackLayout col="0" margin="0 5 0 0"
+          backgroundColor="#050d1a" borderRadius="16"
+          borderWidth="1" borderColor="#0c1e36" padding="12">
+          <Label text="🌍" fontSize="26" marginBottom="6" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+          <Label text="Geomagnetic"
+            fontSize="12" fontWeight="800" color="#dde6ff"
+            marginBottom="2"></Label>
+          <Label text="Kp index &amp; G-scale storm monitor"
+            fontSize="10" color="#334466"
+            textWrap="true" lineHeight="13"></Label>
+        </StackLayout>
+        <StackLayout col="1" margin="0 0 0 5"
+          backgroundColor="#050d1a" borderRadius="16"
+          borderWidth="1" borderColor="#0c1e36" padding="12">
+          <Label text="✦" fontSize="26" color="#00ccaa"
+            marginBottom="6" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+          <Label text="Aurora"
+            fontSize="12" fontWeight="800" color="#dde6ff"
+            marginBottom="2"></Label>
+          <Label text="Visibility forecast by latitude"
+            fontSize="10" color="#334466"
+            textWrap="true" lineHeight="13"></Label>
+        </StackLayout>
+      </GridLayout>
+
+      <GridLayout columns="*, *">
+        <StackLayout col="0" margin="0 5 0 0"
+          backgroundColor="#050d1a" borderRadius="16"
+          borderWidth="1" borderColor="#0c1e36" padding="12">
+          <Label text="🪐" fontSize="26" marginBottom="6" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+          <Label text="Solar System"
+            fontSize="12" fontWeight="800" color="#dde6ff"
+            marginBottom="2"></Label>
+          <Label text="Live 3D heliocentric orbit view"
+            fontSize="10" color="#334466"
+            textWrap="true" lineHeight="13"></Label>
+        </StackLayout>
+        <StackLayout col="1" margin="0 0 0 5"
+          backgroundColor="#050d1a" borderRadius="16"
+          borderWidth="1" borderColor="#0c1e36" padding="12">
+          <Label text="◉" fontSize="26" color="#ff8c42"
+            marginBottom="6" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+          <Label text="Event Timeline"
+            fontSize="12" fontWeight="800" color="#dde6ff"
+            marginBottom="2"></Label>
+          <Label text="Full history with playback &amp; bookmarks"
+            fontSize="10" color="#334466"
+            textWrap="true" lineHeight="13"></Label>
+        </StackLayout>
+      </GridLayout>
+
+      <Label text="Swipe to learn more →"
+        fontSize="11" color="#1a2e50"
+        textAlign="center" marginTop="16"></Label>
+
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 1 — SOLAR FLARES
+  ═══════════════════════════════════════════════════════════════ -->
+  <ScrollView *ngIf="currentSlide() === 1"
+    backgroundColor="#000811" scrollBarIndicatorVisible="false"
+    (swipe)="onSwipe($event)">
+    <StackLayout backgroundColor="#000811" padding="40 28 90 28">
+
+      <GridLayout columns="auto, *" marginBottom="8">
+        <StackLayout col="0" backgroundColor="#ff8c4220"
+          borderRadius="12" padding="8 12" marginRight="12"
+          horizontalAlignment="center" verticalAlignment="center">
+          <Label text="01" fontSize="13" color="#ff8c42"
+            fontWeight="900" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+        </StackLayout>
+        <Label col="1" text="Solar Flares"
+          fontSize="26" fontWeight="900" color="#f0f4ff"
+          verticalAlignment="center"></Label>
+      </GridLayout>
+      <Label text="Radiation that hits Earth in 8 minutes"
+        fontSize="13" color="#ff8c42"
+        marginBottom="16"></Label>
+
+      <!-- What + why it matters -->
+      <StackLayout backgroundColor="#050d1a" borderRadius="16"
+        borderWidth="1" borderColor="#0c1e36"
+        padding="14" marginBottom="10">
+        <Label text="What are they?"
+          fontSize="12" fontWeight="800" color="#dde6ff"
+          marginBottom="6"></Label>
+        <Label text="Bursts of X-ray and UV radiation from magnetic reconnection on the Sun — traveling at light speed, arriving in 8 minutes."
+          fontSize="12" color="#7a8fbb"
+          lineHeight="17" textWrap="true"></Label>
+      </StackLayout>
+
+      <!-- Classification -->
+      <StackLayout backgroundColor="#050d1a" borderRadius="16"
+        borderWidth="1" borderColor="#0c1e36"
+        padding="14" marginBottom="10">
+        <Label text="Classification" fontSize="12"
+          fontWeight="800" color="#dde6ff" marginBottom="8"></Label>
+
+        <GridLayout columns="40, *" marginBottom="6">
+          <StackLayout col="0" backgroundColor="#ff224425"
+            borderRadius="9" padding="7 0"
+            horizontalAlignment="center" verticalAlignment="center">
+            <Label text="X" fontSize="19" fontWeight="900"
+              color="#ff2244" textAlign="center" horizontalAlignment="center" verticalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="1" paddingLeft="12"
+            verticalAlignment="center">
+            <Label text="Extreme — global radio blackouts"
+              fontSize="11" color="#c8d4f0" fontWeight="700"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="40, *" marginBottom="6">
+          <StackLayout col="0" backgroundColor="#ff8c4225"
+            borderRadius="9" padding="7 0"
+            horizontalAlignment="center" verticalAlignment="center">
+            <Label text="M" fontSize="19" fontWeight="900"
+              color="#ff8c42" textAlign="center" horizontalAlignment="center" verticalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="1" paddingLeft="12"
+            verticalAlignment="center">
+            <Label text="Major — HF radio blackouts possible"
+              fontSize="11" color="#c8d4f0" fontWeight="700"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="40, *" marginBottom="6">
+          <StackLayout col="0" backgroundColor="#ffcc2225"
+            borderRadius="9" padding="7 0"
+            horizontalAlignment="center" verticalAlignment="center">
+            <Label text="C" fontSize="19" fontWeight="900"
+              color="#ffcc22" textAlign="center" horizontalAlignment="center" verticalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="1" paddingLeft="12"
+            verticalAlignment="center">
+            <Label text="Moderate — minor effects only"
+              fontSize="11" color="#c8d4f0" fontWeight="700"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="40, *">
+          <StackLayout col="0" backgroundColor="#00bbaa25"
+            borderRadius="9" padding="7 0"
+            horizontalAlignment="center" verticalAlignment="center">
+            <Label text="B/A" fontSize="13" fontWeight="900"
+              color="#00bbaa" textAlign="center" horizontalAlignment="center" verticalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="1" paddingLeft="12"
+            verticalAlignment="center">
+            <Label text="Minor — quiet background activity"
+              fontSize="11" color="#c8d4f0" fontWeight="700"></Label>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 2 — CME TRACKER
+  ═══════════════════════════════════════════════════════════════ -->
+  <ScrollView *ngIf="currentSlide() === 2"
+    backgroundColor="#000811" scrollBarIndicatorVisible="false"
+    (swipe)="onSwipe($event)">
+    <StackLayout backgroundColor="#000811" padding="40 28 90 28">
+
+      <GridLayout columns="auto, *" marginBottom="8">
+        <StackLayout col="0" backgroundColor="#4488ff20"
+          borderRadius="12" padding="8 12" marginRight="12"
+          horizontalAlignment="center" verticalAlignment="center">
+          <Label text="02" fontSize="13" color="#4488ff"
+            fontWeight="900" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+        </StackLayout>
+        <Label col="1" text="CME Tracker"
+          fontSize="26" fontWeight="900" color="#f0f4ff"
+          verticalAlignment="center"></Label>
+      </GridLayout>
+      <Label text="Billion-tonne plasma clouds hurtling at Earth"
+        fontSize="13" color="#4488ff" marginBottom="16"></Label>
+
+      <StackLayout backgroundColor="#050d1a" borderRadius="16"
+        borderWidth="1" borderColor="#0c1e36"
+        padding="14" marginBottom="10">
+        <Label text="What is a CME?"
+          fontSize="12" fontWeight="800" color="#dde6ff"
+          marginBottom="6"></Label>
+        <Label text="A massive eruption of magnetized plasma from the Sun, traveling 250–3,000 km/s and reaching Earth in 1–3 days — often triggering aurora."
+          fontSize="12" color="#7a8fbb"
+          lineHeight="17" textWrap="true"></Label>
+      </StackLayout>
+
+      <!-- Journey -->
+      <StackLayout backgroundColor="#050d1a" borderRadius="16"
+        borderWidth="1" borderColor="#0c1e36"
+        padding="14" marginBottom="10">
+        <Label text="Sun → Earth in 3 steps"
+          fontSize="12" fontWeight="800" color="#dde6ff"
+          marginBottom="10"></Label>
+
+        <GridLayout columns="24, *" marginBottom="10">
+          <StackLayout col="0" width="24" height="24"
+            borderRadius="12" backgroundColor="#ff8c42"
+            horizontalAlignment="center" verticalAlignment="top">
+            <Label text="1" fontSize="12" fontWeight="900"
+              color="#000811" textAlign="center" horizontalAlignment="center"
+              verticalAlignment="center" margin="6"></Label>
+          </StackLayout>
+          <StackLayout col="1" paddingLeft="10">
+            <Label text="Eruption"
+              fontSize="11" fontWeight="800" color="#ff8c42"></Label>
+            <Label text="Magnetic reconnection launches plasma outward"
+              fontSize="10" color="#334466"
+              marginTop="2" textWrap="true" lineHeight="14"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="24, *" marginBottom="10">
+          <StackLayout col="0" width="24" height="24"
+            borderRadius="12" backgroundColor="#4488ff"
+            horizontalAlignment="center" verticalAlignment="top">
+            <Label text="2" fontSize="12" fontWeight="900"
+              color="#000811" textAlign="center" horizontalAlignment="center"
+              verticalAlignment="center" margin="6"></Label>
+          </StackLayout>
+          <StackLayout col="1" paddingLeft="10">
+            <Label text="Transit"
+              fontSize="11" fontWeight="800" color="#4488ff"></Label>
+            <Label text="Crosses interplanetary space in 1–3 days"
+              fontSize="10" color="#334466"
+              marginTop="2" textWrap="true" lineHeight="14"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="24, *">
+          <StackLayout col="0" width="24" height="24"
+            borderRadius="12" backgroundColor="#aa55ff"
+            horizontalAlignment="center" verticalAlignment="top">
+            <Label text="3" fontSize="12" fontWeight="900"
+              color="#000811" textAlign="center" horizontalAlignment="center"
+              verticalAlignment="center" margin="6"></Label>
+          </StackLayout>
+          <StackLayout col="1" paddingLeft="10">
+            <Label text="Impact"
+              fontSize="11" fontWeight="800" color="#aa55ff"></Label>
+            <Label text="Compresses the magnetosphere, triggers aurora"
+              fontSize="10" color="#334466"
+              marginTop="2" textWrap="true" lineHeight="14"></Label>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       SLIDE 3 — GEOMAG, AURORA & SOLAR SYSTEM
+  ═══════════════════════════════════════════════════════════════ -->
+  <ScrollView *ngIf="currentSlide() === 3"
+    backgroundColor="#000811" scrollBarIndicatorVisible="false"
+    (swipe)="onSwipe($event)">
+    <StackLayout backgroundColor="#000811" padding="40 28 90 28">
+
+      <GridLayout columns="auto, *" marginBottom="8">
+        <StackLayout col="0" backgroundColor="#aa55ff20"
+          borderRadius="12" padding="8 12" marginRight="12"
+          horizontalAlignment="center" verticalAlignment="center">
+          <Label text="03" fontSize="13" color="#aa55ff"
+            fontWeight="900" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+        </StackLayout>
+        <Label col="1" text="Storms, Aurora &amp; Orbits"
+          fontSize="22" fontWeight="900" color="#f0f4ff"
+          verticalAlignment="center" textWrap="true"></Label>
+      </GridLayout>
+      <Label text="Earth's shield, the light show, and the solar family"
+        fontSize="13" color="#aa55ff"
+        marginBottom="16" textWrap="true" lineHeight="18"></Label>
+
+      <!-- Compact feature list -->
+      <StackLayout backgroundColor="#050d1a" borderRadius="16"
+        borderWidth="1" borderColor="#0c1e36"
+        padding="4 14" marginBottom="14">
+
+        <GridLayout columns="auto, *" padding="12 0"
+          borderBottomWidth="1" borderBottomColor="#0c1e36">
+          <Label col="0" text="🌍" fontSize="24"
+            marginRight="10" verticalAlignment="center" horizontalAlignment="center" textAlign="center"></Label>
+          <StackLayout col="1" verticalAlignment="center">
+            <Label text="Geomagnetic Monitor" fontSize="12"
+              fontWeight="800" color="#dde6ff"></Label>
+            <Label text="Real-time Kp index &amp; NOAA G1–G5 storm scale"
+              fontSize="10" color="#7a8fbb" marginTop="2" textWrap="true"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="auto, *" padding="12 0"
+          borderBottomWidth="1" borderBottomColor="#0c1e36">
+          <Label col="0" text="✦" fontSize="24" color="#00ccaa"
+            marginRight="10" verticalAlignment="center" horizontalAlignment="center" textAlign="center"></Label>
+          <StackLayout col="1" verticalAlignment="center">
+            <Label text="Aurora Forecast" fontSize="12"
+              fontWeight="800" color="#dde6ff"></Label>
+            <Label text="Visibility latitude, best viewing windows &amp; timing"
+              fontSize="10" color="#7a8fbb" marginTop="2" textWrap="true"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="auto, *" padding="12 0"
+          borderBottomWidth="1" borderBottomColor="#0c1e36">
+          <Label col="0" text="🪐" fontSize="24"
+            marginRight="10" verticalAlignment="center" horizontalAlignment="center" textAlign="center"></Label>
+          <StackLayout col="1" verticalAlignment="center">
+            <Label text="Solar System View" fontSize="12"
+              fontWeight="800" color="#dde6ff"></Label>
+            <Label text="Live 3D orbits — tap any planet to lock the camera"
+              fontSize="10" color="#7a8fbb" marginTop="2" textWrap="true"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="auto, *" padding="12 0">
+          <Label col="0" text="◉" fontSize="24" color="#ff8c42"
+            marginRight="10" verticalAlignment="center" horizontalAlignment="center" textAlign="center"></Label>
+          <StackLayout col="1" verticalAlignment="center">
+            <Label text="Event Timeline" fontSize="12"
+              fontWeight="800" color="#dde6ff"></Label>
+            <Label text="Full history of flares, CMEs &amp; storms with playback"
+              fontSize="10" color="#7a8fbb" marginTop="2" textWrap="true"></Label>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- Get Started CTA -->
+      <StackLayout backgroundColor="#ff8c42" borderRadius="16"
+        padding="14" (tap)="getStarted()">
+        <Label text="Get Started" fontSize="15" fontWeight="900"
+          color="#000811" textAlign="center"></Label>
+      </StackLayout>
+      <Label text="Live NASA DONKI data · no account needed"
+        fontSize="10" color="#1a2e50" textAlign="center"
+        marginTop="10"></Label>
+
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       FLOATING DOTS — position:absolute over all slides
+  ═══════════════════════════════════════════════════════════════ -->
+  <StackLayout verticalAlignment="bottom" horizontalAlignment="center"
+    marginBottom="36">
+    <StackLayout orientation="horizontal"
+      horizontalAlignment="center"
+      backgroundColor="#00000066"
+      borderRadius="20" padding="10 16">
+      <StackLayout *ngFor="let i of [0,1,2,3]"
+        [width]="currentSlide() === i ? 28 : 8"
+        height="8" borderRadius="4"
+        [backgroundColor]="currentSlide() === i ? '#ff8c42' : '#ffffff44'"
+        marginRight="5"
+        (tap)="goTo(i)"></StackLayout>
+    </StackLayout>
+  </StackLayout>
+
+</GridLayout>

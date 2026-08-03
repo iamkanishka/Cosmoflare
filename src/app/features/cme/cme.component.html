@@ -1,0 +1,296 @@
+<GridLayout rows="auto, *, 48" backgroundColor="#000811">
+
+  <!-- ━━ HEADER ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <GridLayout row="0" columns="*, auto, auto"
+    padding="52 20 14 20" backgroundColor="#030912"
+    borderBottomWidth="1" borderBottomColor="#0c1e36">
+    <StackLayout col="0" verticalAlignment="center">
+      <Label text="CME Tracker" fontSize="17"
+        fontWeight="800" color="#dde6ff"></Label>
+      <GridLayout columns="auto, auto" marginTop="3">
+        <Label col="0" [text]="cmes().length + ' ejections'"
+          fontSize="12" color="#334466"></Label>
+        <Label col="1"
+          [text]="earthbound().length > 0 ? '  ·  ' + earthbound().length + ' earthbound' : ''"
+          fontSize="12" color="#ff4444" fontWeight="700"></Label>
+      </GridLayout>
+    </StackLayout>
+    <StackLayout col="1" width="6" height="6" borderRadius="3"
+      backgroundColor="#00e676" verticalAlignment="center"
+      marginRight="5"></StackLayout>
+    <Label col="2" text="Live" fontSize="11" color="#00e676"
+      fontWeight="700" verticalAlignment="center"></Label>
+  </GridLayout>
+
+  <ScrollView row="1" scrollBarIndicatorVisible="false"
+    backgroundColor="#000811">
+    <StackLayout backgroundColor="#000811">
+
+      <!-- ━━ WEBGL SCENE ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <GridLayout margin="14 16 0 16" height="196"
+        backgroundColor="#020b18" borderRadius="20"
+        borderWidth="1" borderColor="#0c1e36">
+        <WebView #cmeWebView height="196" width="100%"
+          backgroundColor="transparent"
+          (loaded)="onWebViewLoaded($event)"></WebView>
+      </GridLayout>
+
+      <!-- ━━ KEY STATS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <GridLayout columns="*, *, *"
+        margin="12 16 0 16" backgroundColor="#050d1a"
+        borderRadius="16" borderWidth="1" borderColor="#0c1e36">
+        <StackLayout col="0" padding="16 4"
+          borderRightWidth="1" borderRightColor="#0c1e36">
+          <Label text="38h" fontSize="24" fontWeight="900"
+            textAlign="center" color="#ff4444"></Label>
+          <Label text="ETA to Earth" fontSize="9"
+            textAlign="center" color="#334466" marginTop="2"></Label>
+        </StackLayout>
+        <StackLayout col="1" padding="16 4"
+          borderRightWidth="1" borderRightColor="#0c1e36">
+          <Label text="87%" fontSize="24" fontWeight="900"
+            textAlign="center" color="#4488ff"></Label>
+          <Label text="Impact prob." fontSize="9"
+            textAlign="center" color="#334466" marginTop="2"></Label>
+        </StackLayout>
+        <StackLayout col="2" padding="16 4">
+          <Label text="G3" fontSize="24" fontWeight="900"
+            textAlign="center" color="#aa55ff"></Label>
+          <Label text="Forecast" fontSize="9"
+            textAlign="center" color="#334466" marginTop="2"></Label>
+        </StackLayout>
+      </GridLayout>
+
+      <!-- ━━ SIM SPEED ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <StackLayout margin="12 16 0 16" backgroundColor="#050d1a"
+        borderRadius="16" borderWidth="1" borderColor="#0c1e36"
+        padding="14 16">
+        <Label text="Simulation Speed" fontSize="11"
+          color="#334466" fontWeight="700" marginBottom="10"></Label>
+        <GridLayout columns="*, *, *, *" height="36">
+          <StackLayout *ngFor="let s of [0.5, 1.0, 2.0, 5.0]; let i = index"
+            [col]="i"
+            [backgroundColor]="simSpeedSig() === s ? '#0d2244' : '#0a1628'"
+            borderRadius="10" borderWidth="1"
+            [borderColor]="simSpeedSig() === s ? '#4488ff44' : '#0c1e36'"
+            margin="0 3" (tap)="setSpeed(s)">
+            <Label [text]="s === 0.5 ? '½×' : s.toFixed(0) + '×'"
+              [color]="simSpeedSig() === s ? '#4488ff' : '#334466'"
+              fontSize="12" fontWeight="800" textAlign="center"
+              horizontalAlignment="center" verticalAlignment="center"></Label>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- ━━ CME JOURNEY ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="CME Journey" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <StackLayout margin="0 16 0 16" backgroundColor="#050d1a"
+        borderRadius="18" borderWidth="1" borderColor="#0c1e36">
+
+        <GridLayout columns="44, *, auto" padding="14 16"
+          borderBottomWidth="1" borderBottomColor="#0c1e36">
+          <StackLayout col="0" width="34" height="34"
+            borderRadius="17" backgroundColor="#ff8c4220"
+            borderWidth="2" borderColor="#ff8c42"
+            verticalAlignment="center" horizontalAlignment="center"
+            padding="3">
+            <Label text="☀" fontSize="14" textAlign="center"
+              verticalAlignment="center" horizontalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="1" verticalAlignment="center"
+            paddingLeft="12">
+            <Label text="Eruption · AR3590" fontSize="12"
+              color="#ff8c42" fontWeight="700"></Label>
+            <Label text="M5.2 flare trigger" fontSize="10"
+              color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <StackLayout col="2" backgroundColor="#00e67620"
+            borderRadius="8" padding="5 10"
+            verticalAlignment="center">
+            <Label text="DONE" fontSize="8"
+              color="#00e676" fontWeight="800"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="44, *, auto" padding="14 16"
+          backgroundColor="#4488ff08"
+          borderBottomWidth="1" borderBottomColor="#0c1e36">
+          <StackLayout col="0" width="34" height="34"
+            borderRadius="17" backgroundColor="#4488ff20"
+            borderWidth="2" borderColor="#4488ff"
+            verticalAlignment="center" horizontalAlignment="center"
+            padding="3">
+            <Label text="💨" fontSize="14" textAlign="center"
+              verticalAlignment="center" horizontalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="1" verticalAlignment="center"
+            paddingLeft="12">
+            <Label text="Solar Wind Transit" fontSize="12"
+              color="#4488ff" fontWeight="700"></Label>
+            <Label [text]="fastest() ? getSpeed(fastest()!) + ' km/s' : 'In transit'"
+              fontSize="10" color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <StackLayout col="2" backgroundColor="#4488ff20"
+            borderRadius="8" padding="5 10"
+            verticalAlignment="center">
+            <Label text="ACTIVE" fontSize="8"
+              color="#4488ff" fontWeight="800"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="44, *, auto" padding="14 16"
+          opacity="0.4">
+          <StackLayout col="0" width="34" height="34"
+            borderRadius="17" backgroundColor="#1a2e50"
+            borderWidth="2" borderColor="#2a4060"
+            verticalAlignment="center" horizontalAlignment="center"
+            padding="3">
+            <Label text="🌍" fontSize="14" textAlign="center"
+              verticalAlignment="center" horizontalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="1" verticalAlignment="center"
+            paddingLeft="12">
+            <Label text="Earth Impact" fontSize="12"
+              color="#667799" fontWeight="700"></Label>
+            <Label text="G3 storm forecast" fontSize="10"
+              color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <StackLayout col="2" backgroundColor="#1a2e50"
+            borderRadius="8" padding="5 10"
+            verticalAlignment="center">
+            <Label text="PENDING" fontSize="8"
+              color="#334466" fontWeight="800"></Label>
+          </StackLayout>
+        </GridLayout>
+
+      </StackLayout>
+
+      <!-- ━━ FASTEST CME ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <StackLayout *ngIf="fastest()"
+        margin="12 16 0 16" backgroundColor="#050d1a"
+        borderRadius="16" borderWidth="1" borderColor="#0c1e36"
+        borderLeftWidth="3" borderLeftColor="#ff8c42" padding="16">
+        <Label text="Fastest Earthbound CME" fontSize="10"
+          color="#ff8c42" fontWeight="800" marginBottom="12"></Label>
+        <GridLayout columns="*, *">
+          <StackLayout col="0" padding="12"
+            backgroundColor="#040c18" borderRadius="12"
+            marginRight="6">
+            <Label text="Speed" fontSize="10"
+              color="#334466" marginBottom="6"></Label>
+            <Label [text]="getSpeed(fastest()!) + ' km/s'"
+              [color]="speedColor(getSpeed(fastest()!))"
+              fontSize="20" fontWeight="900"></Label>
+          </StackLayout>
+          <StackLayout col="1" padding="12"
+            backgroundColor="#040c18" borderRadius="12"
+            marginLeft="6">
+            <Label text="Est. impact" fontSize="10"
+              color="#334466" marginBottom="6"></Label>
+            <Label [text]="impactTime(fastest()!)"
+              fontSize="14" color="#ff8c42"
+              fontWeight="700"></Label>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- ━━ IMPACT FORECAST ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="Impact Forecast" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <StackLayout margin="0 16 0 16"
+        backgroundColor="#050d1a" borderRadius="16"
+        borderWidth="1" borderColor="#0c1e36" padding="16">
+        <StackLayout *ngFor="let bar of forecastBars; let last = last">
+          <GridLayout columns="*, auto" marginBottom="5">
+            <Label col="0" [text]="bar.label" fontSize="11"
+              color="#c8d4f0"></Label>
+            <Label col="1" [text]="bar.level" fontSize="10"
+              [color]="bar.color" fontWeight="800"></Label>
+          </GridLayout>
+          <StackLayout height="3" backgroundColor="#0a1628"
+            borderRadius="2" [marginBottom]="last ? 0 : 16">
+            <StackLayout height="3" borderRadius="2"
+              [backgroundColor]="bar.color"
+              horizontalAlignment="left"
+              [width]="bar.pct + '%'"></StackLayout>
+          </StackLayout>
+        </StackLayout>
+      </StackLayout>
+
+      <!-- ━━ ALL EJECTIONS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="All Ejections" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <StackLayout *ngFor="let c of cmes(); trackBy: trackByActivityId"
+        margin="0 16 8 16"
+        [backgroundColor]="isEB(c) ? '#0c0208' : '#050d1a'"
+        borderRadius="16" borderWidth="1"
+        [borderColor]="isEB(c) ? '#1e0c18' : '#0c1e36'"
+        (tap)="select(c)">
+        <GridLayout columns="4, 50, *, 58">
+          <StackLayout col="0"
+            [backgroundColor]="isEB(c) ? '#ff4444' : '#4488ff'"
+            borderTopLeftRadius="16"
+            borderBottomLeftRadius="16"></StackLayout>
+          <StackLayout col="1"
+            [backgroundColor]="isEB(c) ? '#ff444418' : '#4488ff18'"
+            verticalAlignment="center" padding="0 8">
+            <Label [text]="isEB(c) ? '🎯' : '↗'"
+              fontSize="18" textAlign="center"
+              height="60" verticalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="2" padding="13 10">
+            <Label [text]="(c.activityID || '—') | slice:0:22"
+              fontSize="12" color="#c8d4f0"
+              fontWeight="700"></Label>
+            <Label [text]="c.startTime | cosmicDate:'short'"
+              fontSize="10" color="#334466" marginTop="4"></Label>
+            <StackLayout *ngIf="isEB(c)"
+              backgroundColor="#ff444418" borderRadius="6"
+              padding="3 8" marginTop="6"
+              horizontalAlignment="left">
+              <Label text="EARTHBOUND" fontSize="8"
+                color="#ff4444" fontWeight="800"></Label>
+            </StackLayout>
+          </StackLayout>
+          <StackLayout col="3" verticalAlignment="center"
+            paddingRight="14">
+            <Label [text]="getSpeed(c).toString()"
+              [color]="speedColor(getSpeed(c))"
+              fontSize="19" fontWeight="900"
+              textAlign="right"></Label>
+            <Label text="km/s" fontSize="9"
+              color="#334466" textAlign="right"></Label>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+      <StackLayout height="20"></StackLayout>
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ━━ BOTTOM BAR ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <GridLayout row="2" columns="*, auto, *"
+    backgroundColor="#030912"
+    borderTopWidth="1" borderTopColor="#0c1e36" padding="0 20">
+    <Label col="0"
+      [text]="'Earthbound: ' + earthbound().length"
+      fontSize="11" color="#ff4444" fontWeight="700"
+      verticalAlignment="center"></Label>
+    <Label col="1"
+      [text]="cmes().length + ' total'"
+      fontSize="11" color="#334466" textAlign="center"
+      verticalAlignment="center"></Label>
+    <Label col="2"
+      [text]="fastest() ? getSpeed(fastest()!) + ' km/s max' : '—'"
+      fontSize="11" color="#4488ff" textAlign="right"
+      fontWeight="700" verticalAlignment="center"></Label>
+  </GridLayout>
+
+</GridLayout>

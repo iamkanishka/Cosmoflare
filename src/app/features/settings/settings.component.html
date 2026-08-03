@@ -1,0 +1,205 @@
+<GridLayout rows="auto, *, 48" backgroundColor="#000811">
+
+  <!-- ━━ HEADER ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <GridLayout row="0" columns="*"
+    padding="52 20 14 20" backgroundColor="#030912"
+    borderBottomWidth="1" borderBottomColor="#0c1e36">
+    <StackLayout col="0" verticalAlignment="center">
+      <Label text="Settings" fontSize="17"
+        fontWeight="800" color="#dde6ff"></Label>
+      <Label text="Personalize Cosmoflare"
+        fontSize="12" color="#334466" marginTop="3"></Label>
+    </StackLayout>
+  </GridLayout>
+
+  <ScrollView row="1" scrollBarIndicatorVisible="false"
+    backgroundColor="#000811">
+    <StackLayout backgroundColor="#000811">
+
+      <!-- ━━ NOTIFICATIONS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="Notifications" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <StackLayout margin="0 16 0 16" backgroundColor="#050d1a"
+        borderRadius="18" borderWidth="1" borderColor="#0c1e36">
+        <GridLayout *ngFor="let alert of alertDefs; let last = last"
+          columns="40, *, auto" padding="14 16"
+          [borderBottomWidth]="last ? 0 : 1"
+          borderBottomColor="#0c1e36">
+          <StackLayout col="0" width="34" height="34"
+            borderRadius="10"
+            [backgroundColor]="alert.color + '18'"
+            borderWidth="1" [borderColor]="alert.color + '30'"
+            verticalAlignment="center" horizontalAlignment="center"
+            padding="2">
+            <Label [text]="alert.icon" fontSize="16"
+              textAlign="center" verticalAlignment="center" horizontalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="1" verticalAlignment="center"
+            paddingLeft="12">
+            <Label [text]="alert.title" fontSize="13"
+              color="#c8d4f0" fontWeight="600"></Label>
+            <Label [text]="alert.sub" fontSize="11"
+              color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <Switch col="2" [checked]="getAlert(alert.key)"
+            [color]="alert.color"
+            (checkedChange)="toggleAlert(alert.key, $event)"
+            verticalAlignment="center"></Switch>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- ━━ DATA REFRESH ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="Data Refresh" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <StackLayout margin="0 16 0 16" backgroundColor="#050d1a"
+        borderRadius="18" borderWidth="1" borderColor="#0c1e36">
+        <GridLayout columns="*, auto" padding="14 16"
+          borderBottomWidth="1" borderBottomColor="#0c1e36">
+          <StackLayout col="0" verticalAlignment="center">
+            <Label text="Refresh Interval" fontSize="13"
+              color="#c8d4f0" fontWeight="600"></Label>
+            <Label text="How often to poll DONKI"
+              fontSize="11" color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <Label col="1" [text]="refreshLabel()"
+            fontSize="13" color="#4488ff" fontWeight="800"
+            verticalAlignment="center"></Label>
+        </GridLayout>
+        <StackLayout padding="12 16 14 16">
+          <GridLayout columns="*, *, *, *" height="38">
+            <StackLayout *ngFor="let opt of refreshOptions; let i = index"
+              [col]="i"
+              [backgroundColor]="refreshInterval() === opt.value ? '#0d2244' : '#0a1628'"
+              borderRadius="10" borderWidth="1"
+              [borderColor]="refreshInterval() === opt.value ? '#4488ff44' : '#0c1e36'"
+              margin="0 4" (tap)="setRefreshInterval(opt.value)">
+              <Label [text]="opt.label"
+                [color]="refreshInterval() === opt.value ? '#4488ff' : '#334466'"
+                fontSize="13" fontWeight="800" textAlign="center"
+                horizontalAlignment="center" verticalAlignment="center"></Label>
+            </StackLayout>
+          </GridLayout>
+        </StackLayout>
+      </StackLayout>
+
+      <!-- ━━ DISPLAY ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="Display" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <StackLayout margin="0 16 0 16" backgroundColor="#050d1a"
+        borderRadius="18" borderWidth="1" borderColor="#0c1e36">
+        <GridLayout columns="40, *, auto" padding="14 16"
+          borderBottomWidth="1" borderBottomColor="#0c1e36">
+          <StackLayout col="0" width="34" height="34"
+            borderRadius="10" backgroundColor="#4488ff18"
+            borderWidth="1" borderColor="#4488ff30"
+            verticalAlignment="center" horizontalAlignment="center"
+            padding="2">
+            <Label text="✦" fontSize="16" color="#4488ff"
+              textAlign="center" verticalAlignment="center" horizontalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="1" verticalAlignment="center"
+            paddingLeft="12">
+            <Label text="WebGL Animations" fontSize="13"
+              color="#c8d4f0" fontWeight="600"></Label>
+            <Label text="3D scenes — disable to save battery"
+              fontSize="11" color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <Switch col="2" [checked]="animationsEnabled()"
+            color="#4488ff"
+            (checkedChange)="toggleAnimations($event)"
+            verticalAlignment="center"></Switch>
+        </GridLayout>
+        <GridLayout columns="40, *, auto" padding="14 16">
+          <StackLayout col="0" width="34" height="34"
+            borderRadius="10" backgroundColor="#ff8c4218"
+            borderWidth="1" borderColor="#ff8c4430"
+            verticalAlignment="center" horizontalAlignment="center"
+            padding="2">
+            <Label text="🕐" fontSize="16" textAlign="center"
+              verticalAlignment="center" horizontalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="1" verticalAlignment="center"
+            paddingLeft="12">
+            <Label text="Show times in UTC" fontSize="13"
+              color="#c8d4f0" fontWeight="600"></Label>
+            <Label text="Off = device local time"
+              fontSize="11" color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <Switch col="2" [checked]="useUTC()"
+            color="#ff8c42"
+            (checkedChange)="toggleUTC($event)"
+            verticalAlignment="center"></Switch>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- ━━ ABOUT ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="About" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <StackLayout margin="0 16 24 16" backgroundColor="#050d1a"
+        borderRadius="18" borderWidth="1" borderColor="#0c1e36">
+        <GridLayout columns="46, *" padding="16"
+          borderBottomWidth="1" borderBottomColor="#0c1e36">
+          <StackLayout col="0" width="40" height="40"
+            borderRadius="12" backgroundColor="#ff8c4218"
+            borderWidth="1" borderColor="#ff8c4444"
+            verticalAlignment="center" horizontalAlignment="center"
+            padding="3">
+            <Label text="⊕" fontSize="22" color="#ff8c42"
+              textAlign="center" verticalAlignment="center" horizontalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="1" verticalAlignment="center"
+            paddingLeft="12">
+            <Label text="Cosmoflare" fontSize="15"
+              fontWeight="800" color="#dde6ff"></Label>
+            <Label text="v1.0.0 · Space Weather Monitor"
+              fontSize="11" color="#334466" marginTop="3"></Label>
+          </StackLayout>
+        </GridLayout>
+        <GridLayout columns="*, auto" padding="14 16"
+          borderBottomWidth="1" borderBottomColor="#0c1e36">
+          <Label col="0" text="Data source" fontSize="13"
+            color="#c8d4f0" verticalAlignment="center"></Label>
+          <Label col="1" text="NASA DONKI API"
+            fontSize="12" color="#4488ff"
+            fontWeight="700"></Label>
+        </GridLayout>
+        <GridLayout columns="*, auto" padding="14 16">
+          <Label col="0" text="Re-run onboarding"
+            fontSize="13" color="#c8d4f0"
+            verticalAlignment="center"></Label>
+          <Label col="1" text="Reset ›" fontSize="12"
+            color="#ff8c42" fontWeight="700"
+            (tap)="resetOnboarding()"></Label>
+        </GridLayout>
+      </StackLayout>
+
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ━━ BOTTOM BAR ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <GridLayout row="2" columns="*, auto, *"
+    backgroundColor="#030912"
+    borderTopWidth="1" borderTopColor="#0c1e36" padding="0 20">
+    <Label col="0"
+      text="NASA DONKI"
+      color="#334466"
+      fontSize="11" fontWeight="700"
+      verticalAlignment="center"></Label>
+    <Label col="1" [text]="refreshLabel()"
+      fontSize="11" color="#334466" textAlign="center"
+      verticalAlignment="center"></Label>
+    <Label col="2"
+      [text]="useUTC() ? 'UTC' : 'Local time'"
+      fontSize="11" color="#334466" textAlign="right"
+      verticalAlignment="center"></Label>
+  </GridLayout>
+
+</GridLayout>

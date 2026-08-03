@@ -1,0 +1,23 @@
+<!-- TABS SHELL — higher nav contrast, consistent active indicator -->
+<TabView
+  #tabView
+  androidTabsPosition="bottom"
+  tabTextColor="#5566aa"
+  selectedTabTextColor="#ff8c42"
+  tabBackgroundColor="#030812"
+  androidSelectedTabHighlightColor="#ff8c42"
+  backgroundColor="#000811"
+  fontSize="9"
+  fontWeight="700"
+  (selectedIndexChanged)="onTabChanged($event)">
+
+  <GridLayout *tabItem="{ title: 'HOME' }"    backgroundColor="#000811"><page-router-outlet name="homeTab"></page-router-outlet></GridLayout>
+  <GridLayout *tabItem="{ title: 'FLARES' }"  backgroundColor="#000811"><page-router-outlet name="solarflaresTab"></page-router-outlet></GridLayout>
+  <GridLayout *tabItem="{ title: 'CME' }"     backgroundColor="#000811"><page-router-outlet name="cmeTab"></page-router-outlet></GridLayout>
+  <GridLayout *tabItem="{ title: 'GEOMAG' }"  backgroundColor="#000811"><page-router-outlet name="geomagTab"></page-router-outlet></GridLayout>
+  <GridLayout *tabItem="{ title: 'SYSTEM' }"  backgroundColor="#000811"><page-router-outlet name="solarsystemTab"></page-router-outlet></GridLayout>
+  <GridLayout *tabItem="{ title: 'AURORA' }"  backgroundColor="#000811"><page-router-outlet name="aurorasimulationTab"></page-router-outlet></GridLayout>
+  <GridLayout *tabItem="{ title: 'EVENTS' }"  backgroundColor="#000811"><page-router-outlet name="eventtimelineTab"></page-router-outlet></GridLayout>
+  <GridLayout *tabItem="{ title: 'SETTINGS' }" backgroundColor="#000811"><page-router-outlet name="settingsTab"></page-router-outlet></GridLayout>
+
+</TabView>

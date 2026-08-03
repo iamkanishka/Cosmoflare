@@ -1,0 +1,103 @@
+<Page xmlns="http://schemas.nativescript.org/tns.xsd"
+      actionBarHidden="true"
+      backgroundColor="#0a0a14">
+
+  <GridLayout rows="auto, *">
+
+    <!-- Header -->
+    <GridLayout row="0"
+                columns="*, auto"
+                backgroundColor="#0d0d1e"
+                paddingLeft="16"
+                paddingRight="16"
+                paddingTop="52"
+                paddingBottom="16"
+                borderBottomWidth="1"
+                borderBottomColor="#1a1a33">
+      <StackLayout col="0">
+        <Label text="☀️  Solar Flares"
+               fontSize="18"
+               fontWeight="bold"
+               color="#ff6b35"></Label>
+        <Label text="{{ flares.length }} events detected"
+               fontSize="12"
+               color="#5a6a8a"
+               marginTop="2"></Label>
+      </StackLayout>
+      <Label col="1"
+             text="LIVE"
+             fontSize="10"
+             fontWeight="bold"
+             color="#00e676"
+             backgroundColor="#002211"
+             borderRadius="8"
+             padding="4 10"
+             verticalAlignment="center"></Label>
+    </GridLayout>
+
+    <!-- List -->
+    <ScrollView row="1" scrollBarIndicatorVisible="false">
+      <StackLayout paddingTop="8" paddingBottom="24">
+
+        <GridLayout *ngFor="let flare of flares"
+                    rows="auto" columns="auto, *, auto"
+                    backgroundColor="#111228"
+                    borderRadius="14"
+                    borderWidth="1"
+                    borderColor="#1e1e3a"
+                    padding="16"
+                    marginLeft="12"
+                    marginRight="12"
+                    marginBottom="10">
+
+          <!-- Class badge -->
+          <StackLayout col="0"
+                       width="56"
+                       height="56"
+                       borderRadius="28"
+                       borderWidth="2"
+                       [borderColor]="flare.color"
+                       horizontalAlignment="center"
+                       verticalAlignment="center"
+                       marginRight="14">
+            <Label [text]="flare.classType"
+                   fontSize="13"
+                   fontWeight="bold"
+                   [color]="flare.color"
+                   textAlignment="center"
+                   horizontalAlignment="center"
+                   verticalAlignment="center"></Label>
+          </StackLayout>
+
+          <!-- Details -->
+          <StackLayout col="1" verticalAlignment="center">
+            <Label [text]="flare.beginTime"
+                   fontSize="13"
+                   fontWeight="600"
+                   color="#ffffff"></Label>
+            <Label [text]="'Peak: ' + flare.peakTime"
+                   fontSize="11"
+                   color="#667799"
+                   marginTop="3"></Label>
+            <Label [text]="'Source: ' + flare.sourceLocation"
+                   fontSize="11"
+                   color="#667799"
+                   marginTop="2"></Label>
+          </StackLayout>
+
+          <!-- Intensity dot -->
+          <StackLayout col="2"
+                       width="10"
+                       height="10"
+                       borderRadius="5"
+                       [backgroundColor]="flare.color"
+                       verticalAlignment="center"></StackLayout>
+
+        </GridLayout>
+
+      </StackLayout>
+    </ScrollView>
+
+  </GridLayout>
+
+</Page>

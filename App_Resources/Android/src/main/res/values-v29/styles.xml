@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <style name="AppThemeBase29" parent="AppThemeBase21">
+        <!-- Disable forced dark mode -->
+        <item name="android:forceDarkAllowed">false</item>
+        <!-- Dark navigation bar so tab bar isn't obscured -->
+        <item name="android:navigationBarColor">#030510</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <!-- Status bar -->
+        <item name="android:statusBarColor">#01020a</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="AppTheme" parent="AppThemeBase29">
+    </style>
+
+</resources>

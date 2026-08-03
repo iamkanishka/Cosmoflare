@@ -1,0 +1,220 @@
+<GridLayout rows="auto, auto, *, auto" backgroundColor="#000811">
+
+  <!-- ══ HEADER ══════════════════════════════════════════════════ -->
+  <GridLayout row="0" columns="*, auto"
+    padding="52 20 16 20" backgroundColor="#030912"
+    borderBottomWidth="1" borderBottomColor="#0c1e36">
+    <StackLayout col="0" verticalAlignment="center">
+      <Label text="Event Timeline"
+        fontSize="16" fontWeight="700" color="#dde6ff"></Label>
+      <Label [text]="filteredEvents().length + ' events · tap any for details'"
+        fontSize="11" color="#334466" marginTop="4"></Label>
+    </StackLayout>
+    <StackLayout col="1" padding="0 0 0 14" verticalAlignment="center"
+      (tap)="refresh()">
+      <Label text="↺" fontSize="22" color="#ff8c42"></Label>
+    </StackLayout>
+  </GridLayout>
+
+  <!-- ══ SEARCH + FILTER TABS ════════════════════════════════════ -->
+  <StackLayout row="1" backgroundColor="#030912"
+    borderBottomWidth="1" borderBottomColor="#0c1e36">
+
+    <!-- Search bar -->
+    <GridLayout columns="auto, *, auto"
+      backgroundColor="#040c18" margin="10 14 8 14"
+      borderRadius="12" borderWidth="1" borderColor="#0c1e36"
+      padding="0 14">
+      <Label col="0" text="⌕"
+        fontSize="18" color="#2a3a50" verticalAlignment="center"
+        paddingRight="8"></Label>
+      <TextField col="1"
+        [text]="searchTerm()"
+        (textChange)="onSearch($event)"
+        hint="Search events…"
+        fontSize="13" color="#c8d4f0"
+        backgroundColor="transparent"
+        placeholderColor="#2a3a50"
+        returnKeyType="search"
+        height="42"></TextField>
+      <Label col="2" *ngIf="searchTerm()" text="✕"
+        fontSize="16" color="#334466" verticalAlignment="center"
+        paddingLeft="8" (tap)="clearSearch()"></Label>
+    </GridLayout>
+
+    <!-- Filter chips -->
+    <ScrollView orientation="horizontal"
+      padding="0 12 10 12">
+      <StackLayout orientation="horizontal">
+        <StackLayout *ngFor="let f of filterOptions"
+          [backgroundColor]="activeFilter() === f.key ? f.color + '22' : '#080f1e'"
+          borderRadius="20" padding="6 14" marginRight="8"
+          borderWidth="1"
+          [borderColor]="activeFilter() === f.key ? f.color + '66' : '#0c1e36'"
+          (tap)="setFilter(f.key)">
+          <Label [text]="f.label"
+            [color]="activeFilter() === f.key ? f.color : '#2a3a60'"
+            fontSize="11" fontWeight="700"></Label>
+        </StackLayout>
+      </StackLayout>
+    </ScrollView>
+  </StackLayout>
+
+  <!-- ══ EVENT LIST ════════════════════════════════════════════════ -->
+  <ScrollView row="2" backgroundColor="#000811" scrollBarIndicatorVisible="false">
+    <StackLayout backgroundColor="#000811">
+
+      <!-- Loading -->
+      <StackLayout *ngIf="isLoading()" padding="40 20">
+        <ActivityIndicator busy="true" color="#ff8c42"
+          width="32" height="32" horizontalAlignment="center"></ActivityIndicator>
+        <Label text="Loading events…"
+          fontSize="12" color="#334466" textAlign="center" marginTop="14"></Label>
+      </StackLayout>
+
+      <!-- Empty state -->
+      <StackLayout *ngIf="!isLoading() && filteredEvents().length === 0"
+        padding="48 24">
+        <Label text="✦" fontSize="36" color="#1a2a40" textAlign="center"></Label>
+        <Label text="No events match your filter"
+          fontSize="14" color="#2a3a60" textAlign="center" marginTop="12"></Label>
+        <Label text="Try changing your search or filter"
+          fontSize="11" color="#1a2a40" textAlign="center" marginTop="6"></Label>
+      </StackLayout>
+
+      <!-- Date group headers + events -->
+      <StackLayout padding="12 12 0 12">
+        <StackLayout *ngFor="let group of groupedEvents()">
+
+          <!-- Date separator -->
+          <GridLayout columns="*, auto, *" marginBottom="10" marginTop="6">
+            <StackLayout col="0" height="1" backgroundColor="#0c1e36"
+              verticalAlignment="center"></StackLayout>
+            <StackLayout col="1"
+              backgroundColor="#030912" borderRadius="10"
+              padding="4 12" margin="0 10">
+              <Label [text]="group.date"
+                fontSize="9" color="#334466" fontWeight="700"
+                textTransform="uppercase" textAlign="center"></Label>
+            </StackLayout>
+            <StackLayout col="2" height="1" backgroundColor="#0c1e36"
+              verticalAlignment="center"></StackLayout>
+          </GridLayout>
+
+          <!-- Events in group -->
+          <StackLayout *ngFor="let ev of group.events; let last = last">
+            <GridLayout columns="28, 8, *" marginBottom="10">
+
+              <!-- Timeline dot + line -->
+              <StackLayout col="0" horizontalAlignment="center">
+                <StackLayout width="14" height="14" borderRadius="7"
+                  [backgroundColor]="typeColor(ev.type)"
+                  horizontalAlignment="center" marginTop="4"
+                  [opacity]="ev.isForecast ? 0.5 : 1"></StackLayout>
+                <StackLayout *ngIf="!last"
+                  width="2" backgroundColor="#0c1e36"
+                  horizontalAlignment="center" height="100%"></StackLayout>
+              </StackLayout>
+
+              <!-- Connector dot -->
+              <StackLayout col="1" verticalAlignment="top" marginTop="10">
+                <StackLayout width="8" height="2"
+                  [backgroundColor]="typeColor(ev.type)"
+                  [opacity]="ev.isForecast ? 0.3 : 0.6"></StackLayout>
+              </StackLayout>
+
+              <!-- Card -->
+              <StackLayout col="2"
+                [backgroundColor]="ev.isForecast ? '#040c1e' : '#050d1a'"
+                borderRadius="14"
+                borderWidth="1"
+                [borderColor]="ev.isForecast ? '#0c1e36' : '#0c1e36'"
+                [borderLeftWidth]="3"
+                [borderLeftColor]="typeColor(ev.type)"
+                padding="14 16"
+                (tap)="selectEvent(ev)">
+
+                <GridLayout columns="*, auto" marginBottom="6">
+                  <StackLayout col="0"
+                    [backgroundColor]="typeColor(ev.type) + '20'"
+                    borderRadius="6" padding="2 10" horizontalAlignment="left">
+                    <Label [text]="ev.isForecast ? '⬡ FORECAST · ' + typeLabel(ev.type) : typeLabel(ev.type)"
+                      [color]="typeColor(ev.type)"
+                      fontSize="8" fontWeight="800"></Label>
+                  </StackLayout>
+                  <Label col="1"
+                    [text]="ev.time | cosmicDate:'time'"
+                    fontSize="10" color="#2a3a60" verticalAlignment="center"></Label>
+                </GridLayout>
+
+                <Label [text]="ev.title"
+                  fontSize="13" color="#c8d4f0" fontWeight="700"
+                  textWrap="true" marginBottom="4"></Label>
+                <Label [text]="ev.subtitle"
+                  fontSize="10" color="#334466" textWrap="true" marginBottom="8"></Label>
+
+                <!-- Impact chips -->
+                <StackLayout *ngIf="ev.impacts?.length" orientation="horizontal"
+                  flexWrap="wrap">
+                  <StackLayout *ngFor="let chip of ev.impacts"
+                    backgroundColor="#0c1e36" borderRadius="20"
+                    padding="3 10" marginRight="6" marginBottom="5"
+                    borderWidth="1" borderColor="#0c1e36">
+                    <Label [text]="chip"
+                      fontSize="9" color="#667799"></Label>
+                  </StackLayout>
+                </StackLayout>
+
+                <!-- Expanded detail -->
+                <StackLayout *ngIf="selectedEventId() === ev.id"
+                  backgroundColor="#040c18" borderRadius="10"
+                  padding="12" marginTop="10">
+                  <Label text="Event Detail"
+                    fontSize="10" color="#334466" fontWeight="700"
+                    marginBottom="8"></Label>
+                  <Label [text]="ev.detail"
+                    fontSize="11" color="#667799" textWrap="true"
+                    lineHeight="16"></Label>
+                  <GridLayout columns="*, *" marginTop="10">
+                    <StackLayout col="0" padding="10" backgroundColor="#030912"
+                      borderRadius="8" marginRight="4">
+                      <Label text="Severity" fontSize="9" color="#334466" marginBottom="4"></Label>
+                      <Label [text]="ev.severity"
+                        [color]="severityColor(ev.severity)"
+                        fontSize="12" fontWeight="800"></Label>
+                    </StackLayout>
+                    <StackLayout col="1" padding="10" backgroundColor="#030912"
+                      borderRadius="8" marginLeft="4">
+                      <Label text="Source" fontSize="9" color="#334466" marginBottom="4"></Label>
+                      <Label [text]="ev.source || 'DONKI'"
+                        fontSize="12" color="#dde6ff" fontWeight="600"></Label>
+                    </StackLayout>
+                  </GridLayout>
+                </StackLayout>
+
+              </StackLayout>
+            </GridLayout>
+          </StackLayout>
+
+        </StackLayout>
+      </StackLayout>
+
+      <StackLayout height="24"></StackLayout>
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ══ BOTTOM STATUS ════════════════════════════════════════════ -->
+  <GridLayout row="3" columns="*, auto, *"
+    backgroundColor="#030912"
+    borderTopWidth="1" borderTopColor="#0c1e36"
+    padding="11 20">
+    <Label col="0"
+      [text]="filteredEvents().length + ' events'"
+      fontSize="11" color="#334466" fontWeight="600"></Label>
+    <Label col="1" [text]="activeFilter() | titlecase"
+      fontSize="11" color="#ff8c42" fontWeight="700" textAlign="center"></Label>
+    <Label col="2" text="DONKI · Live"
+      fontSize="11" color="#334466" textAlign="right"></Label>
+  </GridLayout>
+
+</GridLayout>

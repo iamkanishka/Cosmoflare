@@ -1,0 +1,36 @@
+Page {
+  background-color: #01020a;
+  color: #dde4f5;
+  font-family: -apple-system, 'Inter', 'Roboto', sans-serif;
+  padding: 0;
+  margin: 0;
+}
+
+ActivityIndicator {
+  color: #ff8c42;
+}
+
+ScrollView {
+  background-color: transparent;
+}
+
+Button {
+  background-color: transparent;
+  color: #ff8c42;
+  border-width: 0;
+}
+
+Label {
+  color: #dde4f5;
+  text-transform: none;
+}
+
+TextView, EditText, Button {
+  text-transform: none;
+}
+
+WebView {
+  background-color: #01020a;
+}
+
+ 

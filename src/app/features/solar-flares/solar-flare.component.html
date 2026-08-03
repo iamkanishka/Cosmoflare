@@ -1,0 +1,256 @@
+<GridLayout rows="auto, *, 48" backgroundColor="#000811">
+
+  <!-- ━━ HEADER ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <GridLayout row="0" columns="*, auto"
+    padding="52 20 14 20" backgroundColor="#030912"
+    borderBottomWidth="1" borderBottomColor="#0c1e36">
+    <StackLayout col="0" verticalAlignment="center">
+      <Label text="Solar Flare Monitor" fontSize="17"
+        fontWeight="800" color="#dde6ff"></Label>
+      <Label [text]="flares().length + ' events recorded'"
+        fontSize="12" color="#334466" marginTop="3"></Label>
+    </StackLayout>
+    <Label col="1" [text]="isPlaying ? '⏸' : '▶'"
+      fontSize="20" color="#ff8c42" paddingLeft="16"
+      verticalAlignment="center" (tap)="togglePlay()"></Label>
+  </GridLayout>
+
+  <ScrollView row="1" scrollBarIndicatorVisible="false"
+    backgroundColor="#000811">
+    <StackLayout backgroundColor="#000811">
+
+      <!-- ━━ WEBGL SCENE ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <GridLayout margin="14 16 0 16" height="196"
+        backgroundColor="#020b18" borderRadius="20"
+        borderWidth="1" borderColor="#0c1e36">
+        <WebView #flareWebView height="196" width="100%"
+          backgroundColor="transparent"
+          (loaded)="onWebViewLoaded($event)"></WebView>
+      </GridLayout>
+
+      <!-- Playback strip -->
+      <GridLayout columns="auto, *, auto"
+        margin="12 16 0 16" backgroundColor="#050d1a"
+        borderRadius="14" borderWidth="1" borderColor="#0c1e36"
+        padding="10 16">
+        <Label col="0" text="⏮" fontSize="16" color="#334466"
+          paddingRight="14" verticalAlignment="center"
+          horizontalAlignment="center" textAlign="center"
+          (tap)="playProgress.set(0)"></Label>
+        <StackLayout col="1" height="4" backgroundColor="#0a1628"
+          borderRadius="2" verticalAlignment="center">
+          <StackLayout height="4" borderRadius="2"
+            backgroundColor="#ff8c42" horizontalAlignment="left"
+            [width]="playProgress() * 100 + '%'"></StackLayout>
+        </StackLayout>
+        <Label col="2"
+          [text]="(playProgress() * 100).toFixed(0) + '%'"
+          fontSize="12" color="#ff8c42" fontWeight="800"
+          paddingLeft="14" verticalAlignment="center"></Label>
+      </GridLayout>
+
+      <!-- ━━ CLASS BREAKDOWN ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="Class Distribution" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <GridLayout columns="*, *, *, *" margin="0 12">
+        <StackLayout col="0" margin="4" backgroundColor="#050d1a"
+          borderRadius="16" borderWidth="1" borderColor="#0c1e36"
+          padding="16 8">
+          <Label [text]="byClass().X.toString()"
+            fontSize="30" fontWeight="900" textAlign="center"
+            color="#ff2244"></Label>
+          <Label text="X" fontSize="11" fontWeight="800"
+            textAlign="center" color="#ff2244" marginTop="4"></Label>
+          <Label text="Extreme" fontSize="9"
+            textAlign="center" color="#334466" marginTop="2"></Label>
+        </StackLayout>
+        <StackLayout col="1" margin="4" backgroundColor="#050d1a"
+          borderRadius="16" borderWidth="1" borderColor="#0c1e36"
+          padding="16 8">
+          <Label [text]="byClass().M.toString()"
+            fontSize="30" fontWeight="900" textAlign="center"
+            color="#ff8c42"></Label>
+          <Label text="M" fontSize="11" fontWeight="800"
+            textAlign="center" color="#ff8c42" marginTop="4"></Label>
+          <Label text="Major" fontSize="9"
+            textAlign="center" color="#334466" marginTop="2"></Label>
+        </StackLayout>
+        <StackLayout col="2" margin="4" backgroundColor="#050d1a"
+          borderRadius="16" borderWidth="1" borderColor="#0c1e36"
+          padding="16 8">
+          <Label [text]="byClass().C.toString()"
+            fontSize="30" fontWeight="900" textAlign="center"
+            color="#ffcc22"></Label>
+          <Label text="C" fontSize="11" fontWeight="800"
+            textAlign="center" color="#ffcc22" marginTop="4"></Label>
+          <Label text="Moderate" fontSize="9"
+            textAlign="center" color="#334466" marginTop="2"></Label>
+        </StackLayout>
+        <StackLayout col="3" margin="4" backgroundColor="#050d1a"
+          borderRadius="16" borderWidth="1" borderColor="#0c1e36"
+          padding="16 8">
+          <Label [text]="byClass().B.toString()"
+            fontSize="30" fontWeight="900" textAlign="center"
+            color="#00bbaa"></Label>
+          <Label text="B/A" fontSize="11" fontWeight="800"
+            textAlign="center" color="#00bbaa" marginTop="4"></Label>
+          <Label text="Minor" fontSize="9"
+            textAlign="center" color="#334466" marginTop="2"></Label>
+        </StackLayout>
+      </GridLayout>
+
+      <!-- ━━ INTENSITY BARS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="Energy Intensity" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <ScrollView orientation="horizontal"
+        padding="0 12 14 12">
+        <StackLayout orientation="horizontal">
+          <StackLayout *ngFor="let f of barFlares(); trackBy: trackByFlareId"
+            width="30" marginRight="4" (tap)="select(f)">
+            <StackLayout height="64" backgroundColor="#0a1628"
+              borderRadius="6" verticalAlignment="bottom">
+              <StackLayout
+                [height]="f.score * 0.64"
+                [backgroundColor]="f.color"
+                borderRadius="6"
+                verticalAlignment="bottom"></StackLayout>
+            </StackLayout>
+            <Label [text]="f.classType?.charAt(0) || '?'"
+              [color]="f.color"
+              fontSize="8" textAlign="center"
+              marginTop="3" fontWeight="800"></Label>
+          </StackLayout>
+        </StackLayout>
+      </ScrollView>
+
+      <!-- ━━ FLARE LIST ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="Flare Events" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="0 20 10 20"></Label>
+
+      <StackLayout *ngFor="let f of listFlares(); trackBy: trackByFlareId"
+        margin="0 16 8 16" backgroundColor="#050d1a"
+        borderRadius="16" borderWidth="1" borderColor="#0c1e36"
+        (tap)="select(f)">
+        <GridLayout columns="4, 50, *, 44">
+          <StackLayout col="0"
+            [backgroundColor]="f.color"
+            borderTopLeftRadius="16"
+            borderBottomLeftRadius="16"></StackLayout>
+          <StackLayout col="1"
+            [backgroundColor]="f.color + '18'"
+            verticalAlignment="center" padding="0 6">
+            <Label [text]="f.classType || '?'"
+              [color]="f.color"
+              fontSize="14" fontWeight="900" textAlign="center"
+              height="62" verticalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="2" padding="14 10">
+            <Label [text]="'AR ' + (f.activeRegionNum || '—')"
+              fontSize="13" color="#c8d4f0"
+              fontWeight="700"></Label>
+            <Label [text]="f.beginTime | cosmicDate:'short'"
+              fontSize="10" color="#334466" marginTop="4"></Label>
+            <Label [text]="'Duration ' + f.durationStr"
+              fontSize="10" color="#1a2e4a" marginTop="3"></Label>
+          </StackLayout>
+          <StackLayout col="3" verticalAlignment="center"
+            padding="14 12 14 4">
+            <StackLayout height="46" backgroundColor="#0a1628"
+              borderRadius="4" verticalAlignment="bottom"
+              marginBottom="3">
+              <StackLayout
+                [height]="f.score * 0.46"
+                [backgroundColor]="f.color"
+                borderRadius="4"
+                verticalAlignment="bottom"></StackLayout>
+            </StackLayout>
+            <Label [text]="f.score.toFixed(0)"
+              [color]="f.color"
+              fontSize="9" textAlign="center"
+              fontWeight="700"></Label>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- ━━ SELECTED DETAIL ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <StackLayout *ngIf="selected()"
+        margin="0 16 12 16" backgroundColor="#050d1a"
+        borderRadius="18" borderWidth="1"
+        [borderColor]="classColor(selected()!.classType) + '44'"
+        padding="16">
+        <GridLayout columns="*, auto" marginBottom="14">
+          <Label col="0"
+            [text]="selected()!.classType + ' Flare Detail'"
+            [color]="classColor(selected()!.classType)"
+            fontSize="13" fontWeight="800"
+            verticalAlignment="center"></Label>
+          <Label col="1" text="✕" fontSize="18"
+            color="#334466" horizontalAlignment="center" verticalAlignment="center" textAlign="center"
+            (tap)="selected.set(null)"></Label>
+        </GridLayout>
+        <GridLayout columns="*, *" rows="auto, auto">
+          <StackLayout col="0" row="0" padding="12"
+            backgroundColor="#040c18" borderRadius="12"
+            margin="4">
+            <Label text="Begin" fontSize="10"
+              color="#334466" marginBottom="6"></Label>
+            <Label [text]="selected()!.beginTime | cosmicDate:'timesec'"
+              fontSize="13" color="#00e676" fontWeight="700"></Label>
+          </StackLayout>
+          <StackLayout col="1" row="0" padding="12"
+            backgroundColor="#040c18" borderRadius="12"
+            margin="4">
+            <Label text="Peak" fontSize="10"
+              color="#334466" marginBottom="6"></Label>
+            <Label [text]="selected()!.peakTime | cosmicDate:'timesec'"
+              fontSize="13" color="#ff8c42" fontWeight="700"></Label>
+          </StackLayout>
+          <StackLayout col="0" row="1" padding="12"
+            backgroundColor="#040c18" borderRadius="12"
+            margin="4">
+            <Label text="Class" fontSize="10"
+              color="#334466" marginBottom="6"></Label>
+            <Label [text]="selected()!.classType"
+              [color]="classColor(selected()!.classType)"
+              fontSize="26" fontWeight="900"></Label>
+          </StackLayout>
+          <StackLayout col="1" row="1" padding="12"
+            backgroundColor="#040c18" borderRadius="12"
+            margin="4">
+            <Label text="Location" fontSize="10"
+              color="#334466" marginBottom="6"></Label>
+            <Label [text]="selected()!.sourceLocation || '—'"
+              fontSize="13" color="#dde6ff"
+              fontWeight="700"></Label>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ━━ BOTTOM BAR ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <GridLayout row="2" columns="*, auto, *"
+    backgroundColor="#030912"
+    borderTopWidth="1" borderTopColor="#0c1e36"
+    padding="0 20">
+    <Label col="0"
+      [text]="'X: ' + byClass().X + '  M: ' + byClass().M"
+      fontSize="11" color="#ff8c42" fontWeight="700"
+      verticalAlignment="center"></Label>
+    <Label col="1"
+      [text]="flares().length + ' total'"
+      fontSize="11" color="#334466"
+      textAlign="center" verticalAlignment="center"></Label>
+    <Label col="2"
+      [text]="'C: ' + byClass().C + '  B: ' + byClass().B"
+      fontSize="11" color="#ffcc22" textAlign="right"
+      fontWeight="700" verticalAlignment="center"></Label>
+  </GridLayout>
+
+</GridLayout>

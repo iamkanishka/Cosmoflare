@@ -1,0 +1,413 @@
+<GridLayout rows="*, auto" backgroundColor="#000811">
+
+  <ScrollView row="0" scrollBarIndicatorVisible="false" backgroundColor="#000811">
+    <StackLayout backgroundColor="#000811">
+
+      <!-- ━━ STATUS BAR SAFE AREA ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <GridLayout columns="*, auto" height="88"
+        backgroundColor="#000811" padding="48 20 0 20">
+        <StackLayout col="0" verticalAlignment="bottom" paddingBottom="10">
+          <GridLayout columns="auto, auto" verticalAlignment="center">
+            <Label col="0" text="⊕" fontSize="12" color="#ff8c42"
+              marginRight="6" verticalAlignment="center"></Label>
+            <Label col="1" text="Cosmoflare" fontSize="13" fontWeight="800"
+              color="#ff8c42" verticalAlignment="center"></Label>
+          </GridLayout>
+        </StackLayout>
+        <StackLayout col="1" verticalAlignment="bottom" paddingBottom="8">
+          <GridLayout columns="auto, auto"
+            horizontalAlignment="right">
+            <StackLayout col="0" width="5" height="5" borderRadius="3"
+              backgroundColor="#00e676" marginRight="4"
+              verticalAlignment="center"></StackLayout>
+            <Label col="1" text="LIVE" fontSize="8"
+              color="#00e676" fontWeight="800"></Label>
+          </GridLayout>
+        </StackLayout>
+      </GridLayout>
+
+      <!-- DEMO BANNER -->
+      <!-- Personal key banner — shows only when personal key is active 
+      <GridLayout *ngIf="nasa.activeKeyType() === 'personal'"
+        columns="auto, *, auto"
+        padding="8 20" backgroundColor="#001a08">
+        <StackLayout col="0" width="6" height="6" borderRadius="3"
+          backgroundColor="#00e676" margin="0 8 0 0"
+          verticalAlignment="center"></StackLayout>
+        <Label col="1"
+          text="Live — using your personal NASA API key"
+          fontSize="11" color="#00e676"></Label>
+        <Label col="2" [text]="nasa.activeKeyMasked()"
+          fontSize="10" color="#00aa5588"
+          verticalAlignment="center"></Label>
+      </GridLayout>
+
+ 
+      <GridLayout *ngIf="isUsingSeed() && nasa.activeKeyType() !== 'personal'"
+        columns="auto, *"
+        padding="8 20" backgroundColor="#120a00">
+        <Label col="0" text="●" fontSize="8" color="#ff8c42"
+          verticalAlignment="center" marginRight="8" margin="2"></Label>
+        <Label col="1"
+          text="Demo mode — Oct 2024 data. Add NASA key in Settings."
+          fontSize="11" color="#ff8c42" textWrap="true"></Label>
+      </GridLayout>
+      -->
+
+      <!-- Public key notice — live data but rate limited -->
+      <GridLayout *ngIf="!isUsingSeed() && nasa.activeKeyType() === 'public'"
+        columns="auto, *"
+        padding="8 20" backgroundColor="#0a0d14">
+        <StackLayout col="0" width="6" height="6" borderRadius="3"
+          backgroundColor="#4488ff" margin="0 8 0 0"
+          verticalAlignment="center"></StackLayout>
+        <Label col="1"
+          text="Live data — public key (1,000 req/hr). Add personal key in Settings for unlimited access."
+          fontSize="11" color="#4488ff" textWrap="true"></Label>
+      </GridLayout>
+
+      <!-- ━━ HERO THREAT CARD ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <StackLayout margin="16 16 0 16"
+        backgroundColor="#050d1a" borderRadius="20"
+        borderWidth="1" [borderColor]="threatConfig().color + '33'" padding="20">
+
+        <GridLayout columns="*, auto">
+          <StackLayout col="0">
+            <Label text="Space Weather" fontSize="11"
+              color="#334466" fontWeight="600" marginBottom="6"></Label>
+            <Label [text]="threatConfig().heading"
+              fontSize="36" fontWeight="900"
+              [color]="threatConfig().color"></Label>
+            <Label [text]="threatConfig().label"
+              fontSize="12" [color]="threatConfig().color + 'aa'"
+              marginTop="4"></Label>
+          </StackLayout>
+
+          <!-- Kp ring -->
+          <StackLayout col="1" width="76" height="76" borderRadius="38"
+            [backgroundColor]="threatConfig().color + '15'"
+            borderWidth="2" [borderColor]="threatConfig().color + '55'"
+            verticalAlignment="center" horizontalAlignment="center"
+            padding="6" margin="0 0 0 16">
+            <Label [text]="'Kp\n' + summary().maxKpIndex.toFixed(1)"
+              [color]="threatConfig().color"
+              fontSize="17" fontWeight="900" textAlign="center"
+              horizontalAlignment="center" verticalAlignment="center" textWrap="true"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <!-- Gauge -->
+        <StackLayout height="4" backgroundColor="#0a1628"
+          borderRadius="2" marginTop="18" marginBottom="5">
+          <StackLayout height="4" borderRadius="2"
+            [backgroundColor]="threatConfig().color"
+            horizontalAlignment="center"
+            [width]="(summary().maxKpIndex / 9 * 100).toFixed(0) + '%'"></StackLayout>
+        </StackLayout>
+        <GridLayout columns="*, *, *">
+          <Label col="0" text="Quiet" fontSize="9" color="#00e676"></Label>
+          <Label col="1" text="Active" fontSize="9" color="#ffaa22"
+            textAlign="center"></Label>
+          <Label col="2" text="Extreme" fontSize="9"
+            color="#ff2244" textAlign="right"></Label>
+        </GridLayout>
+
+      </StackLayout>
+
+      <!-- ━━ 4-METRIC ROW ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <GridLayout columns="*, *, *, *" margin="12 16 0 16"
+        backgroundColor="#050d1a" borderRadius="16"
+        borderWidth="1" borderColor="#0c1e36">
+
+        <StackLayout col="0" padding="14 4"
+          borderRightWidth="1" borderRightColor="#0c1e36">
+          <Label [text]="summary().solarFlareCount.toString()"
+            fontSize="24" fontWeight="900" textAlign="center"
+            color="#ff8c42"></Label>
+          <Label text="Flares" fontSize="9" textAlign="center"
+            color="#334466" marginTop="2"></Label>
+        </StackLayout>
+
+        <StackLayout col="1" padding="14 4"
+          borderRightWidth="1" borderRightColor="#0c1e36">
+          <Label [text]="summary().activeCMEs.toString()"
+            fontSize="24" fontWeight="900" textAlign="center"
+            color="#4488ff"></Label>
+          <Label text="CMEs" fontSize="9" textAlign="center"
+            color="#334466" marginTop="2"></Label>
+        </StackLayout>
+
+        <StackLayout col="2" padding="14 4"
+          borderRightWidth="1" borderRightColor="#0c1e36">
+          <Label [text]="summary().maxKpIndex.toFixed(1)"
+            fontSize="24" fontWeight="900" textAlign="center"
+            color="#aa55ff"></Label>
+          <Label text="Kp Max" fontSize="9" textAlign="center"
+            color="#334466" marginTop="2"></Label>
+        </StackLayout>
+
+        <StackLayout col="3" padding="14 4">
+          <Label [text]="summary().solarWindSpeed.toFixed(0)"
+            fontSize="24" fontWeight="900" textAlign="center"
+            color="#00bbaa"></Label>
+          <Label text="km/s" fontSize="9" textAlign="center"
+            color="#334466" marginTop="2"></Label>
+        </StackLayout>
+
+      </GridLayout>
+
+      <!-- ━━ WEBGL SUN ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <GridLayout margin="12 16 0 16" height="196"
+        backgroundColor="#020b18" borderRadius="20"
+        borderWidth="1" borderColor="#0c1e36">
+        <WebView #sunWebView height="196" width="100%"
+          backgroundColor="transparent"
+          (loaded)="onWebViewLoaded($event)"></WebView>
+        <ActivityIndicator *ngIf="isLoading()"
+          busy="true" color="#ff8c42" width="22" height="22"
+          padding="8" margin="0"
+          verticalAlignment="center"
+          horizontalAlignment="center"></ActivityIndicator>
+      </GridLayout>
+
+      <!-- ━━ SITUATION ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <StackLayout margin="12 16 0 16"
+        backgroundColor="#050d1a" borderRadius="16"
+        borderWidth="1" borderColor="#0c1e36" padding="16">
+        <Label text="Current Situation" fontSize="11"
+          color="#334466" fontWeight="700" marginBottom="8"></Label>
+        <Label [text]="summary().maxKpIndex > 7
+            ? 'Strong storm underway. Fast CME approaching Earth. Aurora visible to mid-latitudes.'
+            : summary().maxKpIndex > 4
+              ? 'Moderate activity. Flares recorded, minor CME detected. High-latitude aurora possible.'
+              : 'Quiet conditions. No significant flares or CMEs recorded in the past 24 hours.'"
+          fontSize="13" color="#7a8fbb" lineHeight="20"
+          textWrap="true"></Label>
+      </StackLayout>
+
+      <!-- ━━ MONITOR CARDS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <GridLayout columns="*, auto" margin="24 20 10 20">
+        <Label col="0" text="Monitor" fontSize="16"
+          fontWeight="800" color="#c8d4f0"></Label>
+        <Label col="1" text="Tap to explore ›" fontSize="11"
+          color="#334466" verticalAlignment="center"></Label>
+      </GridLayout>
+
+      <!-- Row 1 -->
+      <GridLayout columns="*, *" margin="0 12">
+
+        <StackLayout col="0" margin="4"
+          backgroundColor="#050d1a" borderRadius="18"
+          borderWidth="1" borderColor="#0c1e36"
+          padding="16" (tap)="navMonitor('solarflares')">
+          <GridLayout columns="*, auto" marginBottom="12">
+            <Label col="0" text="☀" fontSize="26"
+              horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+            <StackLayout col="1"
+              [backgroundColor]="summary().solarFlareCount > 0 ? '#ff224420' : '#ff8c4215'"
+              borderRadius="8" padding="4 10">
+              <Label [text]="summary().solarFlareCount > 0 ? 'ACTIVE' : 'QUIET'"
+                fontSize="8" color="#ff8c42" fontWeight="800"></Label>
+            </StackLayout>
+          </GridLayout>
+          <Label text="Solar Flares" fontSize="13"
+            fontWeight="700" color="#dde6ff"></Label>
+          <Label [text]="summary().solarFlareCount + ' events'"
+            fontSize="11" color="#ff8c42" marginTop="4"></Label>
+          <StackLayout height="3" backgroundColor="#0a1628"
+            borderRadius="2" marginTop="12">
+            <StackLayout height="3" borderRadius="2"
+              backgroundColor="#ff8c42" horizontalAlignment="left"
+              width="78%"></StackLayout>
+          </StackLayout>
+        </StackLayout>
+
+        <StackLayout col="1" margin="4"
+          backgroundColor="#050d1a" borderRadius="18"
+          borderWidth="1" borderColor="#0c1e36"
+          padding="16" (tap)="navMonitor('cme')">
+          <GridLayout columns="*, auto" marginBottom="12">
+            <Label col="0" text="🌊" fontSize="26"
+              horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+            <StackLayout col="1"
+              [backgroundColor]="summary().activeCMEs > 0 ? '#ff224420' : '#4488ff15'"
+              borderRadius="8" padding="4 10">
+              <Label [text]="summary().activeCMEs > 0 ? 'IMPACT' : 'CLEAR'"
+                fontSize="8"
+                [color]="summary().activeCMEs > 0 ? '#ff4444' : '#4488ff'"
+                fontWeight="800"></Label>
+            </StackLayout>
+          </GridLayout>
+          <Label text="CME Tracker" fontSize="13"
+            fontWeight="700" color="#dde6ff"></Label>
+          <Label [text]="summary().activeCMEs + ' ejections'"
+            fontSize="11" color="#4488ff" marginTop="4"></Label>
+          <StackLayout height="3" backgroundColor="#0a1628"
+            borderRadius="2" marginTop="12">
+            <StackLayout height="3" borderRadius="2"
+              backgroundColor="#4488ff" horizontalAlignment="left"
+              width="55%"></StackLayout>
+          </StackLayout>
+        </StackLayout>
+
+      </GridLayout>
+
+      <!-- Row 2 -->
+      <GridLayout columns="*, *" margin="0 12">
+
+        <StackLayout col="0" margin="4"
+          backgroundColor="#050d1a" borderRadius="18"
+          borderWidth="1" borderColor="#0c1e36"
+          padding="16" (tap)="navMonitor('geomag')">
+          <GridLayout columns="*, auto" marginBottom="12">
+            <Label col="0" text="🌍" fontSize="26"
+              horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+            <StackLayout col="1"
+              [backgroundColor]="threatConfig().color + '20'"
+              borderRadius="8" padding="4 10">
+              <Label [text]="threatConfig().gScale"
+                fontSize="8" [color]="threatConfig().color"
+                fontWeight="800"></Label>
+            </StackLayout>
+          </GridLayout>
+          <Label text="Geomagnetic" fontSize="13"
+            fontWeight="700" color="#dde6ff"></Label>
+          <Label [text]="'Kp ' + summary().maxKpIndex.toFixed(1)"
+            fontSize="11" color="#aa55ff" marginTop="4"></Label>
+          <StackLayout height="3" backgroundColor="#0a1628"
+            borderRadius="2" marginTop="12">
+            <StackLayout height="3" borderRadius="2"
+              backgroundColor="#aa55ff" horizontalAlignment="left"
+              [width]="(summary().maxKpIndex / 9 * 100).toFixed(0) + '%'"></StackLayout>
+          </StackLayout>
+        </StackLayout>
+
+        <StackLayout col="1" margin="4"
+          backgroundColor="#050d1a" borderRadius="18"
+          borderWidth="1" borderColor="#0c1e36"
+          padding="16" (tap)="navMonitor('aurorasimulation')">
+          <GridLayout columns="*, auto" marginBottom="12">
+            <Label col="0" text="✦" fontSize="26"
+              color="#00ccaa" horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+            <StackLayout col="1"
+              backgroundColor="#00ccaa18" borderRadius="8" padding="4 10">
+              <Label [text]="summary().maxKpIndex > 6 ? 'BRIGHT' : 'FAINT'"
+                fontSize="8" color="#00ccaa" fontWeight="800"></Label>
+            </StackLayout>
+          </GridLayout>
+          <Label text="Aurora" fontSize="13"
+            fontWeight="700" color="#dde6ff"></Label>
+          <Label [text]="summary().maxKpIndex > 6 ? '~45°N visible' : 'Polar regions'"
+            fontSize="11" color="#00ccaa" marginTop="4"></Label>
+          <StackLayout height="3" backgroundColor="#0a1628"
+            borderRadius="2" marginTop="12">
+            <StackLayout height="3" borderRadius="2"
+              backgroundColor="#00ccaa" horizontalAlignment="left"
+              width="87%"></StackLayout>
+          </StackLayout>
+        </StackLayout>
+
+      </GridLayout>
+
+      <!-- Row 3 -->
+      <GridLayout columns="*, *" margin="0 12">
+
+        <StackLayout col="0" margin="4"
+          backgroundColor="#050d1a" borderRadius="18"
+          borderWidth="1" borderColor="#0c1e36"
+          padding="16" (tap)="navMonitor('solarsystem')">
+          <Label text="🪐" fontSize="26" marginBottom="12"
+            horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+          <Label text="Solar System" fontSize="13"
+            fontWeight="700" color="#dde6ff"></Label>
+          <Label text="3D orbit view" fontSize="11"
+            color="#9966ff" marginTop="4"></Label>
+        </StackLayout>
+
+        <StackLayout col="1" margin="4"
+          backgroundColor="#050d1a" borderRadius="18"
+          borderWidth="1" borderColor="#0c1e36"
+          padding="16" (tap)="navMonitor('eventtimeline')">
+          <Label text="◉" fontSize="26" color="#ff8c42"
+            marginBottom="12"
+            horizontalAlignment="center" verticalAlignment="center" textAlign="center"></Label>
+          <Label text="Timeline" fontSize="13"
+            fontWeight="700" color="#dde6ff"></Label>
+          <Label text="Event log" fontSize="11"
+            color="#ff8c42" marginTop="4"></Label>
+        </StackLayout>
+
+      </GridLayout>
+
+      <!-- ━━ RECENT EVENTS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <GridLayout columns="*, auto" margin="24 20 10 20">
+        <Label col="0" text="Recent Events" fontSize="16"
+          fontWeight="800" color="#c8d4f0"></Label>
+        <Label col="1" text="All ›" fontSize="12" color="#4488ff"
+          fontWeight="700" verticalAlignment="center"
+          (tap)="navMonitor('eventtimeline')"></Label>
+      </GridLayout>
+
+      <StackLayout *ngIf="!isLoading() && recentEvents().length === 0"
+        margin="0 16" backgroundColor="#050d1a" borderRadius="16"
+        borderWidth="1" borderColor="#0c1e36" padding="28">
+        <Label text="No events in the past 30 days"
+          fontSize="13" color="#334466" textAlign="center"></Label>
+      </StackLayout>
+
+      <StackLayout *ngFor="let ev of recentEvents(); trackBy: trackByEventId"
+        margin="0 16 8 16" backgroundColor="#050d1a"
+        borderRadius="16" borderWidth="1" borderColor="#0c1e36"
+        (tap)="goDetail(ev)">
+        <GridLayout columns="4, 50, *, 28">
+          <StackLayout col="0"
+            [backgroundColor]="typeColor(ev.type)"
+            borderTopLeftRadius="16"
+            borderBottomLeftRadius="16"></StackLayout>
+          <StackLayout col="1"
+            [backgroundColor]="typeColor(ev.type) + '18'"
+            verticalAlignment="center" padding="0 6">
+            <Label [text]="typeShort(ev.type)"
+              [color]="typeColor(ev.type)"
+              fontSize="10" fontWeight="900" textAlign="center"
+              height="58" verticalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="2" padding="14 10">
+            <Label [text]="ev.title" fontSize="12"
+              color="#c8d4f0" fontWeight="600" textWrap="true"></Label>
+            <Label [text]="ev.startTime | cosmicDate:'short'"
+              fontSize="10" color="#334466" marginTop="4"></Label>
+          </StackLayout>
+          <StackLayout col="3" verticalAlignment="center"
+            horizontalAlignment="center"
+            paddingRight="10">
+            <StackLayout width="7" height="7" borderRadius="4"
+              [backgroundColor]="severityColor(ev.severity)"></StackLayout>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+      <StackLayout height="20"></StackLayout>
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ━━ BOTTOM STATUS BAR ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <GridLayout row="1" columns="*, auto, *"
+    backgroundColor="#030912"
+    borderTopWidth="1" borderTopColor="#0c1e36"
+    padding="12 20">
+    <Label col="0"
+      [text]="summary().solarFlareCount + ' Flares'"
+      fontSize="11" color="#ff8c42" fontWeight="700"
+      verticalAlignment="center"></Label>
+    <Label col="1"
+      [text]="'Kp ' + summary().maxKpIndex.toFixed(1)"
+      [color]="threatConfig().color"
+      fontSize="12" fontWeight="900" textAlign="center"
+      verticalAlignment="center"></Label>
+    <Label col="2" text="↺ Refresh" fontSize="11"
+      color="#334466" textAlign="right"
+      verticalAlignment="center" (tap)="refresh()"></Label>
+  </GridLayout>
+
+</GridLayout>

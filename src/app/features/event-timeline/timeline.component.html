@@ -1,0 +1,273 @@
+<GridLayout rows="auto, auto, auto, *, auto" backgroundColor="#000811">
+
+  <!-- ━━ HEADER ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <GridLayout row="0" columns="*, auto"
+    padding="52 20 14 20" backgroundColor="#030912"
+    borderBottomWidth="1" borderBottomColor="#0c1e36">
+    <StackLayout col="0" verticalAlignment="center">
+      <Label text="Event Timeline" fontSize="17"
+        fontWeight="800" color="#dde6ff"></Label>
+      <Label [text]="filtered().length ? filtered().length + ' events' : 'No events'"
+        fontSize="12" color="#334466" marginTop="3"></Label>
+    </StackLayout>
+    <Label col="1" [text]="isPlayback() ? '⏹' : '▶'"
+      fontSize="20" color="#ff8c42" paddingLeft="16"
+      verticalAlignment="center"
+      (tap)="isPlayback() ? stopPlayback() : startPlayback()"></Label>
+  </GridLayout>
+
+  <!-- ━━ FILTER CHIPS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <ScrollView row="1" orientation="horizontal"
+    backgroundColor="#030912"
+    borderBottomWidth="1" borderBottomColor="#0c1e36"
+    padding="10 16">
+    <StackLayout orientation="horizontal">
+
+      <StackLayout
+        [backgroundColor]="filter() === 'ALL' ? '#1a2e50' : 'transparent'"
+        borderRadius="20" borderWidth="1"
+        [borderColor]="filter() === 'ALL' ? '#2a4068' : '#0c1e36'"
+        padding="8 18" marginRight="8" (tap)="setFilter('ALL')">
+        <Label [text]="'All  ' + counts().all"
+          [color]="filter() === 'ALL' ? '#dde6ff' : '#334466'"
+          fontSize="12" fontWeight="700"></Label>
+      </StackLayout>
+
+      <StackLayout
+        [backgroundColor]="filter() === 'SOLAR_FLARE' ? '#2a1200' : 'transparent'"
+        borderRadius="20" borderWidth="1"
+        [borderColor]="filter() === 'SOLAR_FLARE' ? '#3a1800' : '#0c1e36'"
+        padding="8 18" marginRight="8" (tap)="setFilter('SOLAR_FLARE')">
+        <Label [text]="'☀  ' + counts().flares"
+          [color]="filter() === 'SOLAR_FLARE' ? '#ff8c42' : '#334466'"
+          fontSize="12" fontWeight="700"></Label>
+      </StackLayout>
+
+      <StackLayout
+        [backgroundColor]="filter() === 'CME' ? '#0a1830' : 'transparent'"
+        borderRadius="20" borderWidth="1"
+        [borderColor]="filter() === 'CME' ? '#0c2040' : '#0c1e36'"
+        padding="8 18" marginRight="8" (tap)="setFilter('CME')">
+        <Label [text]="'🌊  ' + counts().cmes"
+          [color]="filter() === 'CME' ? '#4488ff' : '#334466'"
+          fontSize="12" fontWeight="700"></Label>
+      </StackLayout>
+
+      <StackLayout
+        [backgroundColor]="filter() === 'GEOMAGNETIC_STORM' ? '#160a2a' : 'transparent'"
+        borderRadius="20" borderWidth="1"
+        [borderColor]="filter() === 'GEOMAGNETIC_STORM' ? '#1e0e36' : '#0c1e36'"
+        padding="8 18" marginRight="8" (tap)="setFilter('GEOMAGNETIC_STORM')">
+        <Label [text]="'🌍  ' + counts().storms"
+          [color]="filter() === 'GEOMAGNETIC_STORM' ? '#aa55ff' : '#334466'"
+          fontSize="12" fontWeight="700"></Label>
+      </StackLayout>
+
+      <StackLayout
+        [backgroundColor]="filter() === 'BOOKMARKED' ? '#1a1200' : 'transparent'"
+        borderRadius="20" borderWidth="1"
+        [borderColor]="filter() === 'BOOKMARKED' ? '#2a1e00' : '#0c1e36'"
+        padding="8 18" (tap)="setFilter('BOOKMARKED')">
+        <Label [text]="'★  ' + counts().bookmarks"
+          [color]="filter() === 'BOOKMARKED' ? '#ff8c42' : '#334466'"
+          fontSize="12" fontWeight="700"></Label>
+      </StackLayout>
+
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ━━ NEXT EVENT BANNER ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <GridLayout row="2" *ngIf="nextEvent() && !isLoading()"
+    columns="auto, *, auto" padding="10 20"
+    backgroundColor="#040e1c"
+    borderBottomWidth="1" borderBottomColor="#0c1e36">
+    <Label col="0" text="⏰" fontSize="13"
+      verticalAlignment="center" horizontalAlignment="center" textAlign="center" marginRight="10"></Label>
+    <Label col="1" [text]="nextEvent()!.title"
+      fontSize="12" color="#c8d4f0" fontWeight="600"
+      verticalAlignment="center" textWrap="false"></Label>
+    <Label col="2" [text]="timeUntilNext()"
+      [color]="evColor(nextEvent()!)"
+      fontSize="12" fontWeight="700"
+      verticalAlignment="center"></Label>
+  </GridLayout>
+
+  <!-- ━━ EVENTS LIST ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <ScrollView row="3" backgroundColor="#000811"
+    scrollBarIndicatorVisible="false">
+    <StackLayout backgroundColor="#000811" padding="0 16">
+
+      <!-- Loading -->
+      <StackLayout *ngIf="isLoading()" padding="56 20">
+        <ActivityIndicator busy="true" color="#ff8c42"
+          horizontalAlignment="center"></ActivityIndicator>
+        <Label text="Scanning space weather archive…"
+          fontSize="12" color="#334466"
+          textAlign="center" marginTop="16"></Label>
+      </StackLayout>
+
+      <!-- Empty -->
+      <StackLayout *ngIf="!isLoading() && !filtered().length"
+        padding="64 20">
+        <Label text="◉" fontSize="40" color="#0c1e36"
+          textAlign="center" horizontalAlignment="center" verticalAlignment="center"></Label>
+        <Label text="No events in this category"
+          fontSize="15" color="#334466"
+          textAlign="center" marginTop="16"></Label>
+        <Label text="Try a different filter"
+          fontSize="12" color="#1a2e4a"
+          textAlign="center" marginTop="8"></Label>
+      </StackLayout>
+
+      <!-- Past events note -->
+      <StackLayout *ngIf="showingPastEvents()"
+        backgroundColor="#140800" borderRadius="14"
+        marginTop="12" marginBottom="4"
+        borderWidth="1" borderColor="#2a1400" padding="12 16">
+        <GridLayout columns="auto, *">
+          <Label col="0" text="🕐" fontSize="14"
+            verticalAlignment="center" horizontalAlignment="center" textAlign="center" marginRight="10"></Label>
+          <Label col="1"
+            text="Showing most recent events — no upcoming events right now"
+            fontSize="12" color="#ff8c42"
+            textWrap="true" verticalAlignment="center"></Label>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- Playback banner -->
+      <StackLayout *ngIf="isPlayback()"
+        backgroundColor="#040e1c" borderRadius="14"
+        marginTop="8" marginBottom="4"
+        borderWidth="1" borderColor="#0c1e36" padding="12 16">
+        <GridLayout columns="auto, *">
+          <Label col="0" text="▶" fontSize="12"
+            color="#4488ff" verticalAlignment="center" horizontalAlignment="center" textAlign="center"
+            marginRight="10"></Label>
+          <Label col="1"
+            [text]="'Event ' + (pbIndex() + 1) + ' of ' + filtered().length"
+            fontSize="13" color="#4488ff" fontWeight="700"></Label>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- Grouped events -->
+      <StackLayout *ngFor="let group of grouped(); trackBy: trackByDate" marginTop="10">
+
+        <!-- Date divider -->
+        <GridLayout columns="auto, *, auto"
+          margin="8 0 6 0" verticalAlignment="center">
+          <StackLayout col="0" width="6" height="6"
+            borderRadius="3" backgroundColor="#1a2e50"
+            marginRight="10" verticalAlignment="center"></StackLayout>
+          <Label col="1" [text]="group.date" fontSize="10"
+            color="#2a4060" fontWeight="700"
+            verticalAlignment="center"></Label>
+          <StackLayout col="2" height="1"
+            backgroundColor="#0c1e36"
+            verticalAlignment="center" marginLeft="10"></StackLayout>
+        </GridLayout>
+
+        <!-- Event cards -->
+        <StackLayout *ngFor="let ev of group.events; trackBy: trackByEventId"
+          [backgroundColor]="isActive(ev) ? '#080f1c' : '#050d1a'"
+          borderRadius="18" marginBottom="8"
+          borderWidth="1"
+          [borderColor]="isActive(ev) ? '#1a2e50' : '#0c1e36'"
+          (tap)="goToDetail(ev)">
+          <GridLayout columns="16, *, 40">
+
+            <!-- Timeline spine -->
+            <StackLayout col="0" verticalAlignment="top"
+              paddingTop="20" horizontalAlignment="center"
+              padding="0 0 0 2">
+              <StackLayout [backgroundColor]="typeColor(ev.type)"
+                width="8" height="8" borderRadius="4"
+                horizontalAlignment="center"></StackLayout>
+              <StackLayout backgroundColor="#0c1e36"
+                width="1" height="48"
+                horizontalAlignment="center"
+                marginTop="3"></StackLayout>
+            </StackLayout>
+
+            <!-- Body -->
+            <StackLayout col="1" padding="14 8 14 4">
+              <GridLayout columns="auto, *, auto" marginBottom="6">
+                <Label col="0" [text]="evIcon(ev.type)"
+                  fontSize="16" paddingRight="8"
+                  verticalAlignment="center"></Label>
+                <Label col="1" [text]="ev.title"
+                  fontSize="13" color="#c8d4f0"
+                  fontWeight="700" verticalAlignment="center"
+                  textWrap="true"></Label>
+                <StackLayout col="2"
+                  [backgroundColor]="typeColor(ev.type) + '22'"
+                  borderRadius="6" padding="4 8"
+                  verticalAlignment="center"
+                  margin="0 0 0 8">
+                  <Label [text]="typeShort(ev.type)"
+                    [color]="typeColor(ev.type)"
+                    fontSize="8" fontWeight="800"></Label>
+                </StackLayout>
+              </GridLayout>
+              <GridLayout columns="*, auto" marginBottom="8">
+                <Label col="0"
+                  [text]="ev.startTime | cosmicDate:'short'"
+                  fontSize="10" color="#334466"></Label>
+                <Label col="1" [text]="formatCountdown(ev)"
+                  fontSize="10" fontWeight="700"
+                  [color]="evColor(ev)"
+                  backgroundColor="#040c18"
+                  borderRadius="6" padding="3 8"></Label>
+              </GridLayout>
+              <!-- Severity bar -->
+              <StackLayout height="3" backgroundColor="#0a1628"
+                borderRadius="2" marginBottom="5">
+                <StackLayout [width]="ev.severityScore"
+                  [backgroundColor]="evColor(ev)"
+                  height="3" borderRadius="2"
+                  horizontalAlignment="left"></StackLayout>
+              </StackLayout>
+              <GridLayout columns="*, auto">
+                <Label col="0" [text]="ev.severity"
+                  [color]="evColor(ev)"
+                  fontSize="10" fontWeight="700"></Label>
+                <Label col="1"
+                  [text]="ev.severityScore.toFixed(0) + '%'"
+                  fontSize="10" color="#2a4060"></Label>
+              </GridLayout>
+            </StackLayout>
+
+            <!-- Bookmark -->
+            <StackLayout col="2" verticalAlignment="center"
+              paddingRight="12" padding="8 12 8 4"
+              (tap)="toggleBookmark(ev)">
+              <Label [text]="isBookmarked(ev) ? '★' : '☆'"
+                [color]="isBookmarked(ev) ? '#ff8c42' : '#1a2e50'"
+                fontSize="22" textAlign="center"></Label>
+            </StackLayout>
+
+          </GridLayout>
+        </StackLayout>
+
+      </StackLayout>
+
+      <StackLayout height="20"></StackLayout>
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ━━ BOTTOM BAR ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <GridLayout row="4" columns="*, *, *"
+    backgroundColor="#030912"
+    borderTopWidth="1" borderTopColor="#0c1e36"
+    padding="12 20">
+    <Label col="0" [text]="counts().flares + ' flares'"
+      fontSize="11" color="#ff8c42" fontWeight="700"
+      verticalAlignment="center"></Label>
+    <Label col="1" [text]="counts().cmes + ' CMEs'"
+      fontSize="11" color="#4488ff" fontWeight="700"
+      textAlign="center" verticalAlignment="center"></Label>
+    <Label col="2" [text]="counts().storms + ' storms'"
+      fontSize="11" color="#aa55ff" fontWeight="700"
+      textAlign="right" verticalAlignment="center"></Label>
+  </GridLayout>
+
+</GridLayout>

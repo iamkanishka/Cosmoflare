@@ -1,0 +1,440 @@
+<GridLayout rows="auto, *, auto" backgroundColor="#000811">
+
+  <!-- ━━ HEADER ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <GridLayout row="0" columns="*, auto"
+    padding="52 20 14 20" backgroundColor="#030912"
+    borderBottomWidth="1" borderBottomColor="#0c1e36">
+    <StackLayout col="0" verticalAlignment="center">
+      <Label text="Aurora Forecast" fontSize="17"
+        fontWeight="800" color="#dde6ff"></Label>
+      <Label [text]="severityInfo().label"
+        [color]="severityInfo().color"
+        fontSize="12" fontWeight="600" marginTop="3"></Label>
+    </StackLayout>
+    <StackLayout col="1" padding="0 0 0 16"
+      verticalAlignment="center" horizontalAlignment="center" (tap)="togglePhotoMode()">
+      <StackLayout
+        [backgroundColor]="photoMode() ? '#00ffaa20' : '#0c1e36'"
+        borderRadius="10" borderWidth="1"
+        [borderColor]="photoMode() ? '#00ffaa44' : '#1a2e50'"
+        padding="8 14" horizontalAlignment="center" verticalAlignment="center">
+        <Label text="📷" fontSize="14" textAlign="center" horizontalAlignment="center" verticalAlignment="center"></Label>
+      </StackLayout>
+    </StackLayout>
+  </GridLayout>
+
+  <ScrollView row="1" backgroundColor="#000811"
+    scrollBarIndicatorVisible="false">
+    <StackLayout backgroundColor="#000811">
+
+      <!-- ━━ WEBGL AURORA ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <GridLayout margin="14 16 0 16" height="220"
+        backgroundColor="#020b18" borderRadius="20"
+        borderWidth="1" borderColor="#0c1e36">
+        <WebView #auroraWebView height="220" width="100%"
+          backgroundColor="transparent"
+          (loaded)="onWebViewLoaded($event)"></WebView>
+
+        <!-- Visibility badge -->
+        <StackLayout verticalAlignment="top"
+          horizontalAlignment="right" margin="10 12 0 0">
+          <StackLayout backgroundColor="#00ffaa20" borderRadius="10"
+            borderWidth="1" borderColor="#00ffaa44" padding="5 12">
+            <Label [text]="'Visible to ' + visibilityLat() + '°'"
+              fontSize="10" color="#00ffaa"
+              fontWeight="800" textAlign="center"></Label>
+          </StackLayout>
+        </StackLayout>
+
+        <!-- Photo mode overlay -->
+        <StackLayout *ngIf="photoMode()"
+          verticalAlignment="bottom" horizontalAlignment="left"
+          margin="0 0 10 12">
+          <StackLayout backgroundColor="#00000099"
+            borderRadius="10" padding="8 14">
+            <Label text="📷 Photography Mode"
+              fontSize="10" color="#00ffaa"
+              fontWeight="700" marginBottom="4"></Label>
+            <Label text="ISO 1600 · 15s · f/2.8 · RAW"
+              fontSize="10" color="#667799"></Label>
+          </StackLayout>
+        </StackLayout>
+      </GridLayout>
+
+      <!-- ━━ KP / LAT / INTENSITY ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <GridLayout columns="*, *, *"
+        margin="12 16 0 16" backgroundColor="#050d1a"
+        borderRadius="16" borderWidth="1" borderColor="#0c1e36">
+
+        <StackLayout col="0" horizontalAlignment="center"  verticalAlignment="center"
+          borderRightWidth="1" borderRightColor="#0c1e36">
+          <Label [text]="'Kp ' + kpNow()"
+            [color]="kpColor(kpNow())"
+            fontSize="24" fontWeight="900" textAlign="center"></Label>
+          <Label text="Current Kp" fontSize="9"
+            textAlign="center" color="#334466" marginTop="3"></Label>
+        </StackLayout>
+
+        <StackLayout col="1" horizontalAlignment="center"  verticalAlignment="center"
+          borderRightWidth="1" borderRightColor="#0c1e36">
+          <Label [text]="visibilityLat() + '°N'"
+            fontSize="24" fontWeight="900" textAlign="center"
+            color="#00ffaa"></Label>
+          <Label text="Visibility lat." fontSize="9"
+            textAlign="center" color="#334466" marginTop="3"></Label>
+        </StackLayout>
+
+        <StackLayout col="2" horizontalAlignment="center"  verticalAlignment="center">
+          <Label [text]="intensityLabel()"
+            [color]="intensityColor()"
+            fontSize="18" fontWeight="800"
+            textAlign="center"></Label>
+          <Label text="Intensity" fontSize="9"
+            textAlign="center" color="#334466" marginTop="3"></Label>
+        </StackLayout>
+
+      </GridLayout>
+
+      <!-- ━━ CITY FORECAST ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="City Visibility Forecast" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <GridLayout columns="*, *, *" margin="0 12 0 12">
+        <StackLayout col="0" margin="4" backgroundColor="#050d1a"
+          borderRadius="14" padding="14 8"
+          borderWidth="1" borderColor="#0c1e36">
+          <Label text="Oslo, NO" fontSize="9"
+            color="#667799" textAlign="center"></Label>
+          <Label [text]="kpNow() >= 5 ? '98%' : '45%'"
+            [color]="kpNow() >= 5 ? '#00e676' : '#ffcc22'"
+            fontSize="22" fontWeight="900" textAlign="center"
+            marginTop="6"></Label>
+          <Label text="Peak 22:00" fontSize="9"
+            color="#334466" textAlign="center" marginTop="3"></Label>
+        </StackLayout>
+        <StackLayout col="1" margin="4" backgroundColor="#050d1a"
+          borderRadius="14" padding="14 8"
+          borderWidth="1" borderColor="#0c1e36">
+          <Label text="Reykjavik" fontSize="9"
+            color="#667799" textAlign="center"></Label>
+          <Label [text]="kpNow() >= 5 ? '96%' : '55%'"
+            [color]="kpNow() >= 5 ? '#00e676' : '#ffcc22'"
+            fontSize="22" fontWeight="900" textAlign="center"
+            marginTop="6"></Label>
+          <Label text="Peak 21:30" fontSize="9"
+            color="#334466" textAlign="center" marginTop="3"></Label>
+        </StackLayout>
+        <StackLayout col="2" margin="4" backgroundColor="#050d1a"
+          borderRadius="14" padding="14 8"
+          borderWidth="1" borderColor="#0c1e36">
+          <Label text="Fairbanks" fontSize="9"
+            color="#667799" textAlign="center"></Label>
+          <Label [text]="kpNow() >= 4 ? '99%' : '70%'"
+            [color]="kpNow() >= 4 ? '#00e676' : '#ffcc22'"
+            fontSize="22" fontWeight="900" textAlign="center"
+            marginTop="6"></Label>
+          <Label text="Peak 23:00" fontSize="9"
+            color="#334466" textAlign="center" marginTop="3"></Label>
+        </StackLayout>
+      </GridLayout>
+
+      <GridLayout columns="*, *, *" margin="0 12 0 12">
+        <StackLayout col="0" margin="4" backgroundColor="#050d1a"
+          borderRadius="14" padding="14 8"
+          borderWidth="1" borderColor="#0c1e36">
+          <Label text="Stockholm" fontSize="9"
+            color="#667799" textAlign="center"></Label>
+          <Label [text]="kpNow() >= 6 ? '85%' : kpNow() >= 4 ? '40%' : '10%'"
+            [color]="kpNow() >= 6 ? '#00ffaa' : '#ffcc22'"
+            fontSize="22" fontWeight="900" textAlign="center"
+            marginTop="6"></Label>
+          <Label text="Peak 22:30" fontSize="9"
+            color="#334466" textAlign="center" marginTop="3"></Label>
+        </StackLayout>
+        <StackLayout col="1" margin="4" backgroundColor="#050d1a"
+          borderRadius="14" padding="14 8"
+          borderWidth="1" borderColor="#0c1e36">
+          <Label text="Edinburgh" fontSize="9"
+            color="#667799" textAlign="center"></Label>
+          <Label [text]="kpNow() >= 7 ? '62%' : kpNow() >= 5 ? '20%' : '5%'"
+            [color]="kpNow() >= 7 ? '#ffcc22' : '#334466'"
+            fontSize="22" fontWeight="900" textAlign="center"
+            marginTop="6"></Label>
+          <Label text="Peak 23:30" fontSize="9"
+            color="#334466" textAlign="center" marginTop="3"></Label>
+        </StackLayout>
+        <StackLayout col="2" margin="4" backgroundColor="#050d1a"
+          borderRadius="14" padding="14 8"
+          borderWidth="1" borderColor="#0c1e36">
+          <Label text="Toronto" fontSize="9"
+            color="#667799" textAlign="center"></Label>
+          <Label [text]="kpNow() >= 7 ? '58%' : kpNow() >= 6 ? '15%' : '2%'"
+            [color]="kpNow() >= 7 ? '#ffcc22' : '#334466'"
+            fontSize="22" fontWeight="900" textAlign="center"
+            marginTop="6"></Label>
+          <Label text="Peak 01:00" fontSize="9"
+            color="#334466" textAlign="center" marginTop="3"></Label>
+        </StackLayout>
+      </GridLayout>
+
+      <!-- ━━ INTENSITY SCALE ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="Aurora Intensity Scale" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <StackLayout margin="0 16 0 16">
+        <GridLayout *ngFor="let level of auroraScaleLevels"
+          columns="40, *, 56" marginBottom="10">
+          <StackLayout col="0" [backgroundColor]="level.color + '20'"
+            borderRadius="10" borderWidth="1"
+            [borderColor]="level.color + '44'"
+            padding="8 0" margin="0 2">
+            <Label [text]="level.kp.toString()"
+              [color]="level.color"
+              fontSize="14" fontWeight="900"
+              textAlign="center" horizontalAlignment="center" verticalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="1" padding="0 12"
+            verticalAlignment="center">
+            <Label [text]="level.label" fontSize="12"
+              color="#c8d4f0" fontWeight="600"></Label>
+            <Label [text]="level.lat" fontSize="10"
+              color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <StackLayout col="2" height="6" backgroundColor="#0a1628"
+            borderRadius="3" verticalAlignment="center">
+            <StackLayout height="6" borderRadius="3"
+              [backgroundColor]="level.color"
+             horizontalAlignment="center"  verticalAlignment="center"
+              [width]="(level.kp / 9 * 100).toFixed(0) + '%'"></StackLayout>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- ━━ VIEWING CONDITIONS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="Viewing Conditions" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <StackLayout margin="0 16 0 16"
+        backgroundColor="#050d1a" borderRadius="18"
+        borderWidth="1" borderColor="#0c1e36">
+
+        <GridLayout columns="auto, *, auto" padding="14 16"
+          borderBottomWidth="1" borderBottomColor="#0c1e36">
+          <Label col="0" text="🌙" fontSize="20"
+            verticalAlignment="center" horizontalAlignment="center" textAlign="center" marginRight="12"></Label>
+          <StackLayout col="1" verticalAlignment="center">
+            <Label text="Moon Phase" fontSize="12"
+              color="#c8d4f0" fontWeight="600"></Label>
+            <Label text="Waning crescent — dark skies"
+              fontSize="10" color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <StackLayout col="2" backgroundColor="#00e67620"
+            borderRadius="8" padding="5 10"
+            verticalAlignment="center" margin="0 0 0 10">
+            <Label text="IDEAL" fontSize="8"
+              color="#00e676" fontWeight="800"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="auto, *, auto" padding="14 16"
+          borderBottomWidth="1" borderBottomColor="#0c1e36">
+          <Label col="0" text="☁" fontSize="20"
+            verticalAlignment="center" horizontalAlignment="center" textAlign="center" marginRight="12"></Label>
+          <StackLayout col="1" verticalAlignment="center">
+            <Label text="Cloud Cover" fontSize="12"
+              color="#c8d4f0" fontWeight="600"></Label>
+            <Label text="Scandinavia: clear · UK: patchy"
+              fontSize="10" color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <StackLayout col="2" backgroundColor="#ffcc2220"
+            borderRadius="8" padding="5 10"
+            verticalAlignment="center" margin="0 0 0 10">
+            <Label text="MIXED" fontSize="8"
+              color="#ffcc22" fontWeight="800"></Label>
+          </StackLayout>
+        </GridLayout>
+
+        <GridLayout columns="auto, *, auto" padding="14 16"
+          borderBottomWidth="1" borderBottomColor="#0c1e36">
+          <Label col="0" text="🌑" fontSize="20"
+            verticalAlignment="center" horizontalAlignment="center" textAlign="center" marginRight="12"></Label>
+          <StackLayout col="1" verticalAlignment="center">
+            <Label text="Darkness Score" fontSize="12"
+              color="#c8d4f0" fontWeight="600"></Label>
+            <Label text="Excellent — near new moon"
+              fontSize="10" color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <Label col="2" text="9/10" fontSize="14"
+            color="#00ffaa" fontWeight="900"
+            verticalAlignment="center" margin="0 0 0 10"></Label>
+        </GridLayout>
+
+        <GridLayout columns="auto, *, auto" padding="14 16">
+          <Label col="0" text="📷" fontSize="20"
+            verticalAlignment="center" horizontalAlignment="center" textAlign="center" marginRight="12"></Label>
+          <StackLayout col="1" verticalAlignment="center">
+            <Label text="Camera Settings" fontSize="12"
+              color="#c8d4f0" fontWeight="600"></Label>
+            <Label text="ISO 1600 · 15s · f/2.8 · Wide"
+              fontSize="10" color="#334466" marginTop="2"></Label>
+          </StackLayout>
+          <StackLayout col="2" backgroundColor="#aa55ff20"
+            borderRadius="8" padding="5 10"
+            verticalAlignment="center" margin="0 0 0 10"
+            (tap)="togglePhotoMode()">
+            <Label text="GUIDE" fontSize="8"
+              color="#aa55ff" fontWeight="800"></Label>
+          </StackLayout>
+        </GridLayout>
+
+      </StackLayout>
+
+      <!-- ━━ TONIGHT TIMELINE ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="Intensity Tonight" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <StackLayout margin="0 16">
+        <StackLayout orientation="horizontal" marginBottom="8">
+          <StackLayout *ngFor="let h of auroraHourly()"
+            marginRight="4" width="30"
+            verticalAlignment="bottom">
+            <StackLayout height="60" backgroundColor="#0a1628"
+              borderRadius="5">
+              <StackLayout
+                [height]="(h.intensity * 60).toFixed(0)"
+                backgroundColor="#00ffaa"
+                [opacity]="h.intensity"
+                borderRadius="5"
+                verticalAlignment="bottom"></StackLayout>
+            </StackLayout>
+          </StackLayout>
+        </StackLayout>
+        <GridLayout columns="*, *, *">
+          <Label col="0" text="20:00" fontSize="9"
+            color="#334466"></Label>
+          <Label col="1" text="Peak 23:00" fontSize="9"
+            color="#00ffaa" fontWeight="700"
+            textAlign="center"></Label>
+          <Label col="2" text="04:00" fontSize="9"
+            color="#334466" textAlign="right"></Label>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- ━━ VIEWING WINDOWS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="Best Viewing Windows" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <StackLayout margin="0 16 0 16">
+        <GridLayout *ngFor="let w of viewingWindows()"
+          columns="*, auto"
+          backgroundColor="#050d1a" borderRadius="14"
+          marginBottom="8" borderWidth="1" borderColor="#0c1e36"
+          borderLeftWidth="3"
+          [borderLeftColor]="w.quality === 'Excellent' ? '#00e676' : w.quality === 'Good' ? '#00ffaa' : '#ffcc22'"
+          padding="14 16">
+          <StackLayout col="0">
+            <Label [text]="w.time" fontSize="14"
+              color="#c8d4f0" fontWeight="700"></Label>
+            <Label [text]="w.location" fontSize="11"
+              color="#334466" marginTop="3"></Label>
+          </StackLayout>
+          <Label col="1"
+            [text]="w.quality"
+            [color]="w.quality === 'Excellent' ? '#00e676' : w.quality === 'Good' ? '#00ffaa' : '#ffcc22'"
+            fontSize="11" fontWeight="700"
+            verticalAlignment="center"></Label>
+        </GridLayout>
+      </StackLayout>
+
+      <!-- ━━ STORM EVENTS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+      <Label text="Storm Activity" fontSize="11"
+        fontWeight="700" color="#334466"
+        padding="20 20 10 20"></Label>
+
+      <StackLayout *ngIf="isLoading()" padding="24 20">
+        <ActivityIndicator busy="true" color="#00ffaa"
+          width="28" height="28"
+          horizontalAlignment="center"></ActivityIndicator>
+        <Label text="Loading storm data…" fontSize="12"
+          color="#334466" textAlign="center"
+          marginTop="10"></Label>
+      </StackLayout>
+
+      <StackLayout *ngIf="!isLoading() && !storms().length"
+        margin="0 16 0 16" backgroundColor="#050d1a"
+        borderRadius="16" borderWidth="1" borderColor="#0c1e36"
+        padding="28">
+        <Label text="No significant storms this period"
+          fontSize="13" color="#334466"
+          textAlign="center"></Label>
+      </StackLayout>
+
+      <StackLayout *ngFor="let s of storms().slice(0, 8)"
+        margin="0 16 8 16" backgroundColor="#050d1a"
+        borderRadius="16" borderWidth="1" borderColor="#0c1e36"
+        (tap)="select(s)">
+        <GridLayout columns="4, 50, *, 36">
+          <StackLayout col="0"
+            [backgroundColor]="kpColor(maxKpOfStorm(s))"
+            borderTopLeftRadius="16"
+            borderBottomLeftRadius="16"></StackLayout>
+          <StackLayout col="1"
+            [backgroundColor]="kpColor(maxKpOfStorm(s)) + '18'"
+            verticalAlignment="center" padding="0 6">
+            <Label [text]="'Kp' + maxKpOfStorm(s)"
+              [color]="kpColor(maxKpOfStorm(s))"
+              fontSize="12" fontWeight="900"
+              textAlign="center" height="58"
+              verticalAlignment="center"></Label>
+          </StackLayout>
+          <StackLayout col="2" padding="14 10">
+            <Label [text]="s.gstID" fontSize="12"
+              color="#c8d4f0" fontWeight="700"></Label>
+            <Label [text]="s.startTime | cosmicDate:'short'"
+              fontSize="10" color="#334466" marginTop="4"></Label>
+            <StackLayout
+              [backgroundColor]="kpColor(maxKpOfStorm(s)) + '20'"
+              borderRadius="6" padding="3 8"
+              marginTop="6" horizontalAlignment="left">
+              <Label [text]="gScale(maxKpOfStorm(s))"
+                [color]="kpColor(maxKpOfStorm(s))"
+                fontSize="9" fontWeight="800"></Label>
+            </StackLayout>
+          </StackLayout>
+          <StackLayout col="3" verticalAlignment="center"
+            paddingRight="12">
+            <Label [text]="selected()?.gstID === s.gstID ? '▾' : '›'"
+              fontSize="20" color="#1a2e50"
+              textAlign="center"></Label>
+          </StackLayout>
+        </GridLayout>
+      </StackLayout>
+
+      <StackLayout height="20"></StackLayout>
+    </StackLayout>
+  </ScrollView>
+
+  <!-- ━━ BOTTOM BAR ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <GridLayout row="2" columns="*, *, *"
+    backgroundColor="#030912"
+    borderTopWidth="1" borderTopColor="#0c1e36"
+    padding="12 20">
+    <Label col="0" [text]="'Kp ' + kpNow()"
+      [color]="kpColor(kpNow())"
+      fontSize="11" fontWeight="700"
+      verticalAlignment="center"></Label>
+    <Label col="1" [text]="visibilityLat() + '° lat'"
+      fontSize="11" color="#00ffaa" fontWeight="700"
+      textAlign="center" verticalAlignment="center"></Label>
+    <Label col="2" [text]="intensityLabel()"
+      [color]="intensityColor()"
+      fontSize="11" fontWeight="700"
+      textAlign="right" verticalAlignment="center"></Label>
+  </GridLayout>
+
+</GridLayout>
