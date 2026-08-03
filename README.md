@@ -11,7 +11,7 @@ Built with **NativeScript + Angular**, running as a true native app on iOS and A
 ## 📱 Demo
 
 <p align="center">
-  <video src="assets/demo.mp4" controls width="900"></video>
+  <img src="assets/demo.gif" alt="Demo" width="250" height="500" >
 </p>
 
 **Quick walkthrough:**
