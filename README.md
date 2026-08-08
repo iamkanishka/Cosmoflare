@@ -11,7 +11,7 @@ Built with **NativeScript + Angular**, running as a true native app on iOS and A
 ## 📱 Demo
 
 <p align="center">
-  <img src="assets/demo.gif" alt="Demo" width="350" height="650" >
+  <img src="assets/demo.gif" alt="Demo" width="300" height="650" >
 </p>
 
 **Quick walkthrough:**
